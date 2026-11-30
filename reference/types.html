@@ -351,7 +351,9 @@
 <button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
     <i class="fa-solid fa-magnifying-glass fa-lg"></i>
 </button>
-
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
 </div></div>
       
     </div>
@@ -367,6 +369,14 @@
     <div id="print-main-content">
         <div id="jb-print-toc">
             
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combinational-data-types">Combinational Data Types</a></li>
+</ul>
+            </nav>
         </div>
     </div>
 </div>
@@ -410,6 +420,36 @@
 </tbody>
 </table>
 </div>
+<section id="combinational-data-types">
+<h2>Combinational Data Types<a class="headerlink" href="#combinational-data-types" title="Link to this heading">#</a></h2>
+<p>In a function signature (e.g., <a class="reference internal" href="streams/builtins.html#StmTake" title="StmTake"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTake</span></code></a>), the notation <code class="docutils literal notranslate"><span class="pre">~T</span></code> refers to the “combinational version” of type <code class="docutils literal notranslate"><span class="pre">T</span></code>.
+Intuitively, <code class="docutils literal notranslate"><span class="pre">~Stm[T,</span> <span class="pre">n]</span></code> is replaced with <code class="docutils literal notranslate"><span class="pre">~T</span></code>, and this process continues until <code class="docutils literal notranslate"><span class="pre">T</span></code> is no longer a stream.
+For example:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">~bool</span></code> is <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~u8</span></code> is <code class="docutils literal notranslate"><span class="pre">u8</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~Stm[i8,</span> <span class="pre">N]</span></code> is <code class="docutils literal notranslate"><span class="pre">i8</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~Stm[Stm[(i16,</span> <span class="pre">i8),</span> <span class="pre">M],</span> <span class="pre">N]</span></code> is <code class="docutils literal notranslate"><span class="pre">(i16,</span> <span class="pre">i8)</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">~(A</span> <span class="pre">-&gt;</span> <span class="pre">B)</span></code> is not defined.</p></li>
+</ul>
+<p>Consider <a class="reference internal" href="streams/builtins.html#StmTake" title="StmTake"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTake</span></code></a>.
+The input stream is expected to have type <code class="docutils literal notranslate"><span class="pre">Stm[T,</span> <span class="pre">n]</span></code> and the <code class="docutils literal notranslate"><span class="pre">head</span></code> parameter is expected to have type <code class="docutils literal notranslate"><span class="pre">~T</span></code>.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// T = u8, so ~T = u8</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">3</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// T = Stm[i8, 2], so ~T = i8</span>
+<span class="go">&gt; </span><span class="p">[[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">8</span>:<span class="kt">i8</span>, <span class="m">9</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">0</span>:<span class="kt">i8</span>, <span class="m">1</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">i8</span>)
+<span class="go">[42:i8]s ++ [-9:i8, -8:i8, 8:i8, 9:i8]s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (~T is i8, NOT Stm[i8, 2])</span>
+<span class="go">&gt; </span><span class="p">[[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">8</span>:<span class="kt">i8</span>, <span class="m">9</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">0</span>:<span class="kt">i8</span>, <span class="m">1</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="p">[</span><span class="m">42</span>:<span class="kt">i8</span>, <span class="m">43</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>)
+<span class="go">TypeError: expected type i8 but found Stm[i8, 2]</span>
+</pre></div>
+</div>
+</section>
 </section>
 
 
@@ -447,6 +487,23 @@
             </div>
             
             
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#combinational-data-types">Combinational Data Types</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
               
             
           </div>

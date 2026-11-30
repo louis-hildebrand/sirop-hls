@@ -390,7 +390,17 @@
 <h1>Vectors<a class="headerlink" href="#vectors" title="Link to this heading">#</a></h1>
 <p>As described in <a class="reference internal" href="../getting-started/language-intro.html"><span class="doc">Overview</span></a>, a vector is a combinational collection.
 Elements of a vector can be accessed all at once, in the same clock cycle.</p>
-<p>Unlike tuples, vectors are homogeneous; every element in a given vector has the same type.</p>
+<p>Unlike tuples, vectors are <em>homogeneous</em>; every element in a given vector must have the same type.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u16</span><span class="p">]</span><span class="n">v</span>
+<span class="go">TypeError: Inconsistent element types in vector literal: u16, u8</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">m</span> = <span class="m">2</span>:<span class="kt">u32</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="l">undefined</span>:<span class="kt">Vec</span><span class="p">[</span><span class="kt">u8</span>, <span class="n">m</span><span class="p">]</span>, <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">v</span> <span class="c c-Singleline">// different lengths!</span>
+<span class="go">TypeError: Inconsistent element types in vector literal: Vec[u8, 1], Vec[u8, m] (note: relevant constants include m = 2:u32)</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="l">undefined</span>:<span class="kt">Vec</span><span class="p">[</span><span class="kt">u8</span>, <span class="n">m</span><span class="p">]</span>, <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">v</span> <span class="c c-Singleline">// OK</span>
+<span class="go">[undefined:Vec[u8, 2], [1:u8, 2:u8]v]v</span>
+</pre></div>
+</div>
 <section id="learn-more">
 <h2>Learn More<a class="headerlink" href="#learn-more" title="Link to this heading">#</a></h2>
 <div class="toctree-wrapper compound">

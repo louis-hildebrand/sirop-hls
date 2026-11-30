@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="332.443" height="81.896" viewBox="0 0 332.443 81.896">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="332.443pt" height="81.896pt" viewBox="0 0 332.443 81.896">
 <defs>
 <g>
 <g id="glyph-0-0">
@@ -75,10 +75,10 @@
 <use xlink:href="#glyph-0-1" x="247.555227" y="43.38292"/>
 </g>
 <g fill="rgb(95.292664%, 95.684814%, 96.076965%)" fill-opacity="1">
-<use xlink:href="#glyph-1-0" x="254.865978" y="43.38292"/>
+<use xlink:href="#glyph-1-0" x="254.86549" y="43.38292"/>
 </g>
 <g fill="rgb(95.292664%, 95.684814%, 96.076965%)" fill-opacity="1">
-<use xlink:href="#glyph-0-0" x="262.048943" y="43.38292"/>
+<use xlink:href="#glyph-0-0" x="262.046456" y="43.38292"/>
 </g>
 <path fill-rule="nonzero" fill="rgb(24.235535%, 24.235535%, 24.235535%)" fill-opacity="1" stroke-width="1.19553" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(95.292664%, 95.684814%, 96.076965%)" stroke-opacity="1" stroke-miterlimit="10" d="M 279.062135 -9.96333 L 289.024111 -9.96333 L 289.024111 9.964534 L 279.062135 9.964534 Z M 279.062135 -9.96333 " transform="matrix(0.998327, 0, 0, -0.998327, 8.885113, 40.897085)"/>
 <path fill="none" stroke-width="1.19553" stroke-linecap="butt" stroke-linejoin="miter" stroke="rgb(95.292664%, 95.684814%, 96.076965%)" stroke-opacity="1" stroke-miterlimit="10" d="M 282.657994 -6.207047 L 279.159955 -3.272451 L 279.159955 -9.141643 Z M 282.657994 -6.207047 " transform="matrix(0.998327, 0, 0, -0.998327, 8.885113, 40.897085)"/>

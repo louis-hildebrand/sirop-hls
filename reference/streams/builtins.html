@@ -404,6 +404,7 @@
 <dd><p>Creates a stream of length <code class="docutils literal notranslate"><span class="pre">n</span></code> whose elements are all the constant <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmCst</span>(<span class="m">3</span>, (<span class="m">42</span>:<span class="kt">u8</span>, <span class="l">true</span>))
 <span class="go">[(42:u8, true)]s ++ [(42:u8, true), (42:u8, true), (42:u8, true)]s</span>
 </pre></div>
@@ -416,6 +417,7 @@
 <dd><p>Creates a stream of <code class="docutils literal notranslate"><span class="pre">n</span></code> integers starting at <code class="docutils literal notranslate"><span class="pre">init</span></code> and increasing by <code class="docutils literal notranslate"><span class="pre">delta</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmCount</span>(<span class="m">5</span>:<span class="kt">u3</span>)
 <span class="go">[undefined:u3]s ++ [0:u3, 1:u3, 2:u3, 3:u3, 4:u3]s</span>
 <span class="go">&gt; </span><span class="nb">StmCount</span>(<span class="m">4</span>, <span class="m">42</span>:<span class="kt">u32</span>)
@@ -433,6 +435,7 @@
 The types of <code class="docutils literal notranslate"><span class="pre">i</span></code> and <code class="docutils literal notranslate"><span class="pre">j</span></code> are the same as the lengths <code class="docutils literal notranslate"><span class="pre">n</span></code> and <code class="docutils literal notranslate"><span class="pre">m</span></code>, respectively.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmCount2D</span>(<span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u16</span>)
 <span class="go">[</span>
 <span class="go">  undefined:(u8, u16)</span>
@@ -467,6 +470,7 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <dd><p>Applies function <code class="docutils literal notranslate"><span class="pre">f</span></code> elementwise to stream <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmMap</span>(<span class="n">x</span> <span class="p">=&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="m">5</span>)
 <span class="go">[undefined:u8, 5:u8]s ++ [6:u8, 7:u8, 8:u8, 9:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmMap</span>(<span class="n">x</span> <span class="p">=&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="m">5</span>, <span class="m">42</span>:<span class="kt">u8</span>)
@@ -484,14 +488,30 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <h2>Combining Multiple Streams<a class="headerlink" href="#combining-multiple-streams" title="Link to this heading">#</a></h2>
 <dl class="sirop function">
 <dt class="sig sig-object sirop" id="StmConcat">
-<span class="sig-name descname"><span class="pre">StmConcat</span></span><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[T,</span> <span class="pre">m],</span> <span class="pre">head:</span> <span class="pre">T</span> <span class="pre">=</span> <span class="pre">undefined</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n+m]</span><a class="headerlink" href="#StmConcat" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">StmConcat</span></span><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[T,</span> <span class="pre">m],</span> <span class="pre">head:</span> <span class="pre">~T</span> <span class="pre">=</span> <span class="pre">undefined</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n+m]</span><a class="headerlink" href="#StmConcat" title="Link to this definition">#</a></dt>
 <dd><p>Concatenates two streams.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">9</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">8</span>:<span class="kt">u8</span>, <span class="m">7</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>)
 <span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 8:u8, 7:u8]s</span>
-<span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">9</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">8</span>:<span class="kt">u8</span>, <span class="m">7</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
+<span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">9</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">8</span>:<span class="kt">u8</span>, <span class="m">7</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
 <span class="go">[42:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 8:u8, 7:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (notice how head is still an integer, not a stream)</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[</span><span class="m">8</span>:<span class="kt">u8</span>, <span class="m">7</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="n">u</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>)
+<span class="go">Stm[Stm[u8, 2], 2]</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="n">v</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>)
+<span class="go">Stm[Stm[u8, 2], 1]</span>
+<span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="n">u</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="n">v</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, undefined:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8, 8:u8, 7:u8]s</span>
+<span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="n">u</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="n">v</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="cm">/*head*/</span> <span class="p">[</span><span class="m">42</span>:<span class="kt">u8</span>, <span class="m">43</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>)
+<span class="go">TypeError: expected type u8 but found Stm[u8, 2]</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -502,6 +522,7 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <dd><p>Pairs up the elements of two streams.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt; </span>__<span class="n">print</span>_<span class="n">width</span> = <span class="m">100</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="n">u</span> = <span class="p">[</span><span class="m">0</span>:<span class="kt">u6</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u6</span>, <span class="m">2</span>:<span class="kt">u6</span>, <span class="m">3</span>:<span class="kt">u6</span><span class="p">]</span><span class="n">s</span>
 <span class="go">&gt; </span><span class="n">v</span> = <span class="p">[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">7</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>
@@ -523,6 +544,7 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <dd><p>Like <a class="reference internal" href="#StmMap" title="StmMap"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMap</span></code></a>, but for two streams at once.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="n">u</span> = <span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>
 <span class="go">&gt; </span><span class="n">v</span> = <span class="p">[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">7</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">s</span>
 <span class="go">&gt; </span><span class="nb">StmMap2</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="n">x</span> <span class="p">=&gt;</span> <span class="n">y</span> <span class="p">=&gt;</span> (<span class="n">x</span>, <span class="n">y</span>, <span class="n">x</span><span class="o">*</span><span class="n">y</span>))
@@ -563,6 +585,7 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 Each window has size <code class="docutils literal notranslate"><span class="pre">w</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">42</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmSlide</span>(<span class="m">3</span>)
 <span class="go">[</span>
 <span class="go">  undefined:Vec[u8, 3],</span>
@@ -598,6 +621,7 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 <dd><p>Returns <code class="docutils literal notranslate"><span class="pre">true</span></code> if all elements in the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code> are <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="l">false</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="l">true</span>, <span class="l">true</span>, <span class="l">true</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmAll</span>()
 <span class="go">[true]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="l">false</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="l">true</span>, <span class="l">true</span>, <span class="l">false</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmAll</span>()
@@ -612,6 +636,7 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 </div>
 <p>When applied to an empty stream, <a class="reference internal" href="#StmAll" title="StmAll"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmAll</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[]</span><span class="n">s</span>:<span class="kt">Stm</span><span class="p">[</span><span class="kt">bool</span>,<span class="m">0</span><span class="p">]</span>).<span class="nb">StmAll</span>()
 <span class="go">[true]s</span>
 </pre></div>
@@ -628,6 +653,7 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 <dd><p>Returns <code class="docutils literal notranslate"><span class="pre">true</span></code> if any elements in the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code> are <code class="docutils literal notranslate"><span class="pre">true</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="l">true</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="l">false</span>, <span class="l">false</span>, <span class="l">false</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmAny</span>()
 <span class="go">[false]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="l">true</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="l">false</span>, <span class="l">false</span>, <span class="l">true</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmAny</span>()
@@ -642,6 +668,7 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 </div>
 <p>When applied to an empty stream, <a class="reference internal" href="#StmAny" title="StmAny"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmAny</span></code></a> returns <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[]</span><span class="n">s</span>:<span class="kt">Stm</span><span class="p">[</span><span class="kt">bool</span>,<span class="m">0</span><span class="p">]</span>).<span class="nb">StmAny</span>()
 <span class="go">[false]s</span>
 </pre></div>
@@ -658,6 +685,7 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 <dd><p>Returns the sum of the elements in the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="l">undefined</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmSum</span>()
 <span class="go">[10:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="l">undefined</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">7</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmSum</span>()
@@ -665,7 +693,9 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 </pre></div>
 </div>
 <p>When applied to an empty stream, <a class="reference internal" href="#StmSum" title="StmSum"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmSum</span></code></a> returns 0.</p>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>(<span class="p">[]</span><span class="n">s</span>:<span class="kt">Stm</span><span class="p">[</span><span class="kt">u2</span>,<span class="m">0</span><span class="p">]</span>).<span class="nb">StmSum</span>()
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span>(<span class="p">[]</span><span class="n">s</span>:<span class="kt">Stm</span><span class="p">[</span><span class="kt">u2</span>,<span class="m">0</span><span class="p">]</span>).<span class="nb">StmSum</span>()
 <span class="go">[0:u2]s</span>
 </pre></div>
 </div>
@@ -676,6 +706,7 @@ The sum is performed with the same type as the inputs.</p>
 </div>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="p">[</span><span class="m">255</span>:<span class="kt">u8</span>, <span class="m">1</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmSum</span>()
 <span class="go">[0:u8]s</span>
 <span class="go">&gt; </span><span class="p">[</span><span class="m">255</span>:<span class="kt">u8</span>, <span class="m">1</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmMap</span>(<span class="n">x</span> <span class="p">=&gt;</span> <span class="nb">pad9</span>(<span class="n">x</span>)).<span class="nb">StmSum</span>()
@@ -695,6 +726,7 @@ The sum is performed with the same type as the inputs.</p>
 <p>For example, for a 3-element stream <code class="docutils literal notranslate"><span class="pre">[x1,</span> <span class="pre">x2,</span> <span class="pre">x3]s</span></code>, the result will be <code class="docutils literal notranslate"><span class="pre">[</span> <span class="pre">f(f(f(z,</span> <span class="pre">x1),</span> <span class="pre">x2),</span> <span class="pre">x3)</span> <span class="pre">]s</span></code></p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">5</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">i8</span>, <span class="m">2</span>:<span class="kt">i8</span>, <span class="m">8</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmFold</span>(<span class="m">9</span>:<span class="kt">i8</span>, @(<span class="n">x</span>, <span class="n">y</span>) <span class="p">=&gt;</span> <span class="n">x</span> <span class="o">-</span> <span class="n">y</span>) <span class="c c-Singleline">// 9-1-2-8</span>
 <span class="go">[-2:i8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">5</span>:<span class="kt">u16</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">2</span>:<span class="kt">u16</span>, <span class="m">0</span>:<span class="kt">u16</span>, <span class="m">2</span>:<span class="kt">u16</span>, <span class="m">6</span>:<span class="kt">u16</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmFold</span>(<span class="m">0</span>:<span class="kt">u16</span>, @(<span class="n">x</span>, <span class="n">y</span>) <span class="p">=&gt;</span> <span class="m">10</span><span class="o">*</span><span class="n">x</span> <span class="o">+</span> <span class="n">y</span>)
@@ -704,6 +736,7 @@ The sum is performed with the same type as the inputs.</p>
 <p>Unlike with <a class="reference internal" href="#StmReduce" title="StmReduce"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmReduce</span></code></a>, the input stream can be empty.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[]</span><span class="n">s</span>:<span class="kt">Stm</span><span class="p">[</span><span class="kt">u8</span>,<span class="m">0</span><span class="p">]</span>).<span class="nb">StmFold</span>(<span class="m">42</span>:<span class="kt">u8</span>, @(<span class="n">x</span>, <span class="n">y</span>) <span class="p">=&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>)
 <span class="go">[42:u8]s</span>
 </pre></div>
@@ -724,6 +757,7 @@ The sum is performed with the same type as the inputs.</p>
 <p>For example, for a 3-element stream <code class="docutils literal notranslate"><span class="pre">[x1,</span> <span class="pre">x2,</span> <span class="pre">x3]s</span></code>, the result will be <code class="docutils literal notranslate"><span class="pre">[</span> <span class="pre">f(f(x1,</span> <span class="pre">x2),</span> <span class="pre">x3)</span> <span class="pre">]s</span></code></p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">9</span>:<span class="kt">u8</span>, <span class="m">1</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmReduce</span>(@(<span class="n">x</span>, <span class="n">y</span>) <span class="p">=&gt;</span> <span class="nb">min</span>(<span class="n">x</span>, <span class="n">y</span>))
 <span class="go">[1:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">9</span>:<span class="kt">u8</span>, <span class="m">1</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmReduce</span>(@(<span class="n">x</span>, <span class="n">y</span>) <span class="p">=&gt;</span> <span class="nb">max</span>(<span class="n">x</span>, <span class="n">y</span>))
@@ -738,6 +772,7 @@ The sum is performed with the same type as the inputs.</p>
 </div>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[]</span><span class="n">s</span>:<span class="kt">Stm</span><span class="p">[</span><span class="kt">u8</span>,<span class="m">0</span><span class="p">]</span>).<span class="nb">StmReduce</span>(@(<span class="n">x</span>, <span class="n">y</span>) <span class="p">=&gt;</span> <span class="n">x</span> <span class="o">+</span> <span class="n">y</span>)
 <span class="go">[undefined:u8]s</span>
 </pre></div>
@@ -869,10 +904,11 @@ The sum is performed with the same type as the inputs.</p>
 <h2>Discarding Parts of a Stream<a class="headerlink" href="#discarding-parts-of-a-stream" title="Link to this heading">#</a></h2>
 <dl class="sirop function">
 <dt class="sig sig-object sirop" id="StmDrop">
-<span class="sig-name descname"><span class="pre">StmDrop</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">k:</span> <span class="pre">I</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n-k]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmDrop" title="Link to this definition">#</a></dt>
-<dd><p>Discards <code class="docutils literal notranslate"><span class="pre">k</span></code> elements from the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p>
+<span class="sig-name descname"><span class="pre">StmDrop</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">k:</span> <span class="pre">I,</span> <span class="pre">head:</span> <span class="pre">~T</span> <span class="pre">=</span> <span class="pre">undefined</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n-k]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmDrop" title="Link to this definition">#</a></dt>
+<dd><p>Discards the first <code class="docutils literal notranslate"><span class="pre">k</span></code> elements from the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">2</span>)
 <span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">1</span>)
@@ -881,6 +917,22 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">4</span>)
 <span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ []s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8, 5:u8, 6:u8]s</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">Stm[Stm[u8, 2], 3]</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (we drop 1 "row," i.e., 2 integers)</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">Stm[Stm[u8, 2], 2]</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8, 5:u8, 6:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -888,8 +940,8 @@ The sum is performed with the same type as the inputs.</p>
 <p>It is an error to drop more than the available number of elements.</p>
 </div>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
-<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
-<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">5</span>)
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">5</span>)
 <span class="go">EvalError: length in StmDrop evaluated to undefined:u4</span>
 <span class="go">&gt; </span><span class="m">4</span>:<span class="kt">u4</span> <span class="o">-</span> <span class="m">5</span>:<span class="kt">u4</span> <span class="c c-Singleline">// Output length is 4:u4 - 5:u4, which is undefined</span>
 <span class="go">undefined:u4</span>
@@ -897,14 +949,75 @@ The sum is performed with the same type as the inputs.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmTakeRight" title="StmTakeRight"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTakeRight</span></code></a>, if it is easier to say how many elements to <em>keep</em> than to say how many to <em>discard</em></p>
+<p><a class="reference internal" href="#StmDropRight" title="StmDropRight"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmDropRight</span></code></a>, for discarding elements from the end of a stream</p>
 <p><a class="reference internal" href="#StmTake" title="StmTake"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTake</span></code></a>, for discarding elements from the end of a stream</p>
 </div>
 </dd></dl>
 
 <dl class="sirop function">
+<dt class="sig sig-object sirop" id="StmDropRight">
+<span class="sig-name descname"><span class="pre">StmDropRight</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">k:</span> <span class="pre">I,</span> <span class="pre">head:</span> <span class="pre">~T</span> <span class="pre">=</span> <span class="pre">undefined</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n-k]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmDropRight" title="Link to this definition">#</a></dt>
+<dd><div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.4.0.</span></p>
+</div>
+<p>Discards the last <code class="docutils literal notranslate"><span class="pre">k</span></code> elements from the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code>.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">2</span>)
+<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">1</span>)
+<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">0</span>)
+<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">4</span>)
+<span class="go">[undefined:u8, 0:u8]s ++ []s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8, 5:u8, 6:u8]s</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">Stm[Stm[u8, 2], 3]</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (we drop 1 "row," i.e., 2 integers)</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">Stm[Stm[u8, 2], 2]</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>It is an error to drop more than the available number of elements.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">4</span>)
+<span class="go">EvalError: length in StmDropRight evaluated to undefined:u3</span>
+<span class="go">&gt; </span><span class="m">3</span>:<span class="kt">u3</span> <span class="o">-</span> <span class="m">4</span>:<span class="kt">u3</span> <span class="c c-Singleline">// Output length is 3:u3 - 4:u3, which is undefined</span>
+<span class="go">undefined:u3</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmTake" title="StmTake"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTake</span></code></a>, if it is easier to say how many elements to <em>keep</em> than to say how many to <em>discard</em></p>
+<p><a class="reference internal" href="#StmDrop" title="StmDrop"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmDrop</span></code></a>, for discarding elements from the beginning of a stream</p>
+<p><a class="reference internal" href="#StmTakeRight" title="StmTakeRight"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTakeRight</span></code></a>, for discarding elements from the beginning of a stream</p>
+</div>
+</dd></dl>
+
+<dl class="sirop function">
 <dt class="sig sig-object sirop" id="StmTake">
-<span class="sig-name descname"><span class="pre">StmTake</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">k:</span> <span class="pre">I</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">k]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmTake" title="Link to this definition">#</a></dt>
-<dd><p>Changes the length of stream <code class="docutils literal notranslate"><span class="pre">s</span></code> to <code class="docutils literal notranslate"><span class="pre">k</span></code>.</p>
+<span class="sig-name descname"><span class="pre">StmTake</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">k:</span> <span class="pre">I,</span> <span class="pre">head:</span> <span class="pre">~T</span> <span class="pre">=</span> <span class="pre">undefined</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">k]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmTake" title="Link to this definition">#</a></dt>
+<dd><div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.4.0: </span>Added the <code class="docutils literal notranslate"><span class="pre">head</span></code> parameter.</p>
+</div>
+<p>Returns the first <code class="docutils literal notranslate"><span class="pre">k</span></code> elements from the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code>, discarding the rest.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
@@ -914,6 +1027,24 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">4</span>)
 <span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">0</span>)
+<span class="go">[undefined:u8, 0:u8]s ++ []s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8, 5:u8, 6:u8]s</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">Stm[Stm[u8, 2], 3]</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (we take 1 "row," i.e., 2 integers)</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">Stm[Stm[u8, 2], 1]</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8]s ++ [1:u8, 2:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -936,7 +1067,78 @@ The sum is performed with the same type as the inputs.</p>
 </div>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmDropRight" title="StmDropRight"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmDropRight</span></code></a>, if it is easier to say how many elements to <em>discard</em> than to say how many to <em>keep</em></p>
+<p><a class="reference internal" href="#StmTakeRight" title="StmTakeRight"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTakeRight</span></code></a>, for discarding elements from the beginning of a stream</p>
 <p><a class="reference internal" href="#StmDrop" title="StmDrop"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmDrop</span></code></a>, for discarding elements from the beginning of a stream</p>
+</div>
+</dd></dl>
+
+<dl class="sirop function">
+<dt class="sig sig-object sirop" id="StmTakeRight">
+<span class="sig-name descname"><span class="pre">StmTakeRight</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[T,</span> <span class="pre">n],</span> <span class="pre">k:</span> <span class="pre">I,</span> <span class="pre">head:</span> <span class="pre">~T</span> <span class="pre">=</span> <span class="pre">undefined</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">k]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmTakeRight" title="Link to this definition">#</a></dt>
+<dd><div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.4.0.</span></p>
+</div>
+<p>Returns the last <code class="docutils literal notranslate"><span class="pre">k</span></code> elements from the <a class="reference internal" href="../streams.html#physical-logical-stream"><span class="std std-ref">logical part</span></a> of stream <code class="docutils literal notranslate"><span class="pre">s</span></code>, discarding the rest.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">2</span>)
+<span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">3</span>)
+<span class="go">[undefined:u8, 0:u8, 1:u8]s ++ [2:u8, 3:u8, 4:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">4</span>)
+<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">0</span>)
+<span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ []s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8, 5:u8, 6:u8]s</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
+<span class="go">Stm[Stm[u8, 2], 3]</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (we take 1 "row," i.e., 2 integers)</span>
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTakeRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">Stm[Stm[u8, 2], 1]</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTakeRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ [5:u8, 6:u8]s</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">k</span></code> is greater than the total length of the stream including the physical prefix, it is an error.</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">k</span></code> is greater than the length of the logical part but less than or equal to the total length, you may be able to get away with it.
+However, the compiler makes no effort to preserve the length of the physical prefix.
+Ideally, avoid taking more than the length of the logical stream.
+If you absolutely, positively, definitely need to, then disable optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// If there are elements available in the physical prefix, those will be</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// brought into the logical part</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">4</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 99:u8]s ++ [98:u8, 1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">5</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8]s ++ [99:u8, 98:u8, 1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">6</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 99:u8, 98:u8, 1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// If there are not enough elements in the physical prefix, it is an error</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">7</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">EvalError: the absolute latency in StmTakeRight is -1. The absolute latency must be non-negative.</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmDrop" title="StmDrop"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmDrop</span></code></a>, if it is easier to say how many elements to <em>discard</em> than to say how many to <em>keep</em></p>
+<p><a class="reference internal" href="#StmTake" title="StmTake"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmTake</span></code></a>, for discarding elements from the end of a stream</p>
+<p><a class="reference internal" href="#StmDropRight" title="StmDropRight"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmDropRight</span></code></a>, for discarding elements from the end of a stream</p>
 </div>
 </dd></dl>
 
@@ -944,15 +1146,33 @@ The sum is performed with the same type as the inputs.</p>
 <section id="using-dedicated-dsp-blocks">
 <h2>Using Dedicated DSP Blocks<a class="headerlink" href="#using-dedicated-dsp-blocks" title="Link to this heading">#</a></h2>
 <p>FPGAs generally have dedicated digital signal processing (DSP) blocks to perform multiplication and accumulation.
-The following stream operators are helpful for taking advantage of this functionality, especially the “systolic mode” on Agilex FPGAs (e.g., <a class="reference external" href="https://docs.altera.com/r/docs/683037/24.3.1/agilextm-7-variable-precision-dsp-blocks-user-guide/agilextm-7-variable-precision-dsp-blocks-overview">https://docs.altera.com/r/docs/683037/24.3.1/agilextm-7-variable-precision-dsp-blocks-user-guide/agilextm-7-variable-precision-dsp-blocks-overview</a>).</p>
+The following stream operators are helpful for taking advantage of this functionality, especially on <a class="reference external" href="https://docs.altera.com/r/docs/683037/24.3.1/agilextm-7-variable-precision-dsp-blocks-user-guide/agilextm-7-variable-precision-dsp-blocks-overview)">Agilex FPGAs</a>.</p>
 <dl class="sirop function">
 <dt class="sig sig-object sirop" id="StmMapDot">
-<span class="sig-name descname"><span class="pre">StmMapDot</span></span><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[u44,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">are</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">types</span></em><a class="headerlink" href="#StmMapDot" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">StmMapDot</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">u44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K,</span> <span class="pre">cascade:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">true</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">are</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">T</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmMapDot" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object sirop">
-<span class="sig-name descname"><span class="pre">StmMapDot</span></span><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[i44,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">and</span> <span class="pre">J</span> <span class="pre">are</span> <span class="pre">integer</span> <span class="pre">types,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">type</span></em></dt>
-<dd><p>Computes the dot product of each vector in <code class="docutils literal notranslate"><span class="pre">s1</span></code> with the corresponding vector in <code class="docutils literal notranslate"><span class="pre">s2</span></code>.
-This is defined so that the generated VHDL uses the DSPs in systolic mode.
-<code class="docutils literal notranslate"><span class="pre">delay</span></code> is the number of internal registers to enable in the DSPs; increasing this number will increase latency and increase the maximum clock frequency.</p>
+<span class="sig-name descname"><span class="pre">StmMapDot</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">i44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K,</span> <span class="pre">cascade:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">true</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">T</span> <span class="pre">are</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">K</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">type</span></em></dt>
+<dd><div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.4.0: </span>Added the <code class="docutils literal notranslate"><span class="pre">cascade</span></code> parameter to select between <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> and <a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a>.</p>
+</div>
+<div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.4.0: </span>Added the type parameter <code class="docutils literal notranslate"><span class="pre">T</span></code> to control the type of the output stream.</p>
+</div>
+<p>Computes the dot product of each vector in <code class="docutils literal notranslate"><span class="pre">s1</span></code> with the corresponding vector in <code class="docutils literal notranslate"><span class="pre">s2</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">delay</span></code> is the number of internal registers to enable in the DSPs.
+Increasing this number will increase the design’s latency and increase its maximum clock frequency.
+It may also affect the design’s resource usage, depending on the context.</p>
+<p><code class="docutils literal notranslate"><span class="pre">cascade</span></code> selects between two implementations:</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>, which maps to the <code class="docutils literal notranslate"><span class="pre">m18x18_systolic</span></code> mode for the Agilex DSPs;</p></li>
+<li><p><a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a>, which maps to the <code class="docutils literal notranslate"><span class="pre">m18x18_sumof2</span></code> mode for the Agilex DSPs followed by an adder tree.</p></li>
+</ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>If the type <code class="docutils literal notranslate"><span class="pre">T</span></code> is wider than 44 bits, <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> cannot be implemented using the <code class="docutils literal notranslate"><span class="pre">m18x18_systolic</span></code> DSP mode.
+(44 is the maximum width of the <code class="docutils literal notranslate"><span class="pre">chainout</span></code> DSP port in this mode.)
+In this case, consider setting <code class="docutils literal notranslate"><span class="pre">cascade</span></code> to <code class="docutils literal notranslate"><span class="pre">false</span></code> instead; <a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a> supports wider outputs.</p>
+</div>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
@@ -960,7 +1180,9 @@ This is defined so that the generated VHDL uses the DSPs in systolic mode.
 <span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// dot([1, 2, 3], [-1, 2, 3]) = 12</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// dot([4, 5, 6], [4, -2, 4]) = 30</span>
-<span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="m">0</span>)
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Cascaded (i.e., using the DSPs in systolic mode)</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
 <span class="go">[</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
@@ -973,7 +1195,8 @@ This is defined so that the generated VHDL uses the DSPs in systolic mode.
 <span class="go">  12:i44,</span>
 <span class="go">  30:i44</span>
 <span class="go">]s</span>
-<span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="m">1</span>)
+<span class="go">&gt; </span><span class="c c-Singleline">// (notice how the latency increases by 1 when increasing the delay argument)</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">1</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
 <span class="go">[</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
@@ -987,35 +1210,459 @@ This is defined so that the generated VHDL uses the DSPs in systolic mode.
 <span class="go">  12:i44,</span>
 <span class="go">  30:i44</span>
 <span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Non-cascaded (i.e., straightforward multiplications followed by adder tree)</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
+<span class="go">[undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (notice how the latency increases by 1 when increasing the delay argument)</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">1</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
+<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// By default, the output type is either i44 (see above) or u44 (if both</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">i40</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40</span>
+<span class="go">]s ++ [</span>
+<span class="go">  12:i40,</span>
+<span class="go">  30:i40</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">i39</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
+<span class="go">[undefined:i39, undefined:i39]s ++ [12:i39, 30:i39]s</span>
 </pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>It must be possible to losslessly convert the input integers to the target type.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>,  <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce an unsigned output when the inputs are signed</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">u44</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDot cannot be reshaped to u44.</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">u44</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDot cannot be reshaped to u44.</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce a 15-bit output when the inputs are 16 bits.</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">i15</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDot cannot be reshaped to i15.</span>
+<span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">i15</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDot cannot be reshaped to i15.</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a>, for the <code class="docutils literal notranslate"><span class="pre">m18x18_sumof2</span></code> case</p>
+<p><a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>, for the <code class="docutils literal notranslate"><span class="pre">m18x18_systolic</span></code> case</p>
+</div>
+</dd></dl>
+
+<dl class="sirop function">
+<dt class="sig sig-object sirop" id="StmMapDotTree">
+<span class="sig-name descname"><span class="pre">StmMapDotTree</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">u44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">are</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">T</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmMapDotTree" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object sirop">
+<span class="sig-name descname"><span class="pre">StmMapDotTree</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">i44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">T</span> <span class="pre">are</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">K</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">type</span></em></dt>
+<dd><div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.4.0.</span></p>
+</div>
+<p>Computes the dot product of each vector in <code class="docutils literal notranslate"><span class="pre">s1</span></code> with the corresponding vector in <code class="docutils literal notranslate"><span class="pre">s2</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">delay</span></code> is the number of internal registers to enable in the DSPs.
+Increasing this number will increase the design’s latency and increase its maximum clock frequency.
+It may also affect the design’s resource usage, depending on the context.</p>
+<p><a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a> is implemented so that it maps to the <code class="docutils literal notranslate"><span class="pre">m18x18_sumof2</span></code> mode for the Agilex DSPs followed by an adder tree.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>,  <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// dot([1, 2, 3], [-1, 2, 3]) = 12</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// dot([4, 5, 6], [4, -2, 4]) = 30</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Non-cascaded (i.e., straightforward multiplications followed by adder tree)</span>
+<span class="go">&gt; </span><span class="n">StmMapDotTree</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">[undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">&gt; </span><span class="n">StmMapDotTree</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">1</span>)
+<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">&gt; </span><span class="n">StmMapDotTree</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">2</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  12:i44,</span>
+<span class="go">  30:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// By default, the output type is either i44 (see above) or u44 (if both</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
+<span class="go">&gt; </span><span class="n">StmMapDotTree</span>:<span class="p">[</span><span class="kt">i39</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">[undefined:i39, undefined:i39]s ++ [12:i39, 30:i39]s</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>It must be possible to losslessly convert the input integers to the target type.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>,  <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce an unsigned output when the inputs are signed</span>
+<span class="go">&gt; </span><span class="n">StmMapDotTree</span>:<span class="p">[</span><span class="kt">u44</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDotTree cannot be reshaped to u44.</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce a 15-bit output when the inputs are 16 bits.</span>
+<span class="go">&gt; </span><span class="n">StmMapDotTree</span>:<span class="p">[</span><span class="kt">i15</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDotTree cannot be reshaped to i15.</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a>, which supports other DSP modes</p>
 </div>
 </dd></dl>
 
 <dl class="sirop function">
 <dt class="sig sig-object sirop" id="StmMapDotCascaded">
-<span class="sig-name descname"><span class="pre">StmMapDotCascaded</span></span><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[u44,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I</span> <span class="pre">and</span> <span class="pre">J</span> <span class="pre">are</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">types,</span> <span class="pre">K</span> <span class="pre">is</span> <span class="pre">any</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmMapDotCascaded" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">StmMapDotCascaded</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">u44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n+1-m]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">are</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">T</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmMapDotCascaded" title="Link to this definition">#</a></dt>
 <dt class="sig sig-object sirop">
-<span class="sig-name descname"><span class="pre">StmMapDotCascaded</span></span><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[u44,</span> <span class="pre">n]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">are</span> <span class="pre">integer</span> <span class="pre">types</span></em></dt>
-<dd><p>Like <a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a>, but the input should be cascaded (like the output from <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a>).
-In other words, <a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a> is equivalent to <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a> followed by <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>.</p>
-<p>In systolic mode, each input to the DSP chain must be delayed by one cycle relative to the previous input.
-<a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> behaves the same way.
-<a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a> is more user-friendly, but <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> gives you more control in case you want to create the input cascade without <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a>.</p>
+<span class="sig-name descname"><span class="pre">StmMapDotCascaded</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">i44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n+1-m]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">T</span> <span class="pre">are</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">K</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">type</span></em></dt>
+<dd><div class="versionchanged">
+<p><span class="versionmodified changed">Changed in version 2.4.0: </span>Added the type parameter <code class="docutils literal notranslate"><span class="pre">T</span></code> to control the type of the output stream.</p>
+</div>
+<p>Computes the dot product of each vector in <code class="docutils literal notranslate"><span class="pre">s1</span></code> with the corresponding vector in <code class="docutils literal notranslate"><span class="pre">s2</span></code>.
+<code class="docutils literal notranslate"><span class="pre">s1</span></code> and <code class="docutils literal notranslate"><span class="pre">s2</span></code> must be cascaded like the output of <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">delay</span></code> is the number of internal registers to enable in the DSPs.
+Increasing this number will increase the design’s latency and increase its maximum clock frequency.
+It may also affect the design’s resource usage, depending on the context.</p>
+<p><a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> is implemented so that it maps to the <code class="docutils literal notranslate"><span class="pre">m18x18_systolic</span></code> mode for the Agilex DSPs.
+In this mode, each input to the DSPs must be delayed by one clock cycle relative to the previous input.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>If the type <code class="docutils literal notranslate"><span class="pre">T</span></code> is wider than 44 bits, <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> cannot be implemented using the <code class="docutils literal notranslate"><span class="pre">m18x18_systolic</span></code> DSP mode.
+(44 is the maximum width of the <code class="docutils literal notranslate"><span class="pre">chainout</span></code> DSP port in this mode.)
+In this case, consider using <a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a> instead, which supports wider outputs.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>,  <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// dot([1, 2, 3], [-1, 2, 3]) = 12</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// dot([4, 5, 6], [4, -2, 4]) = 30</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Cascaded (i.e., using the DSPs in systolic mode)</span>
+<span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  12:i44,</span>
+<span class="go">  30:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">1</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  12:i44,</span>
+<span class="go">  30:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">2</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  12:i44,</span>
+<span class="go">  30:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// By default, the output type is either i44 (see above) or u44 (if both</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
+<span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>:<span class="p">[</span><span class="kt">i40</span><span class="p">]</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40</span>
+<span class="go">]s ++ [</span>
+<span class="go">  12:i40,</span>
+<span class="go">  30:i40</span>
+<span class="go">]s</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a> (with <code class="docutils literal notranslate"><span class="pre">cascade</span> <span class="pre">=</span> <span class="pre">true</span></code>) is equivalent to <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a> followed by <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>.
+It is therefore easier to understand the inputs and outputs of <a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a>.
+However, in some cases you may be able to find a more resource-efficient way of creating the input cascade.
+That is why <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a> is sometimes useful.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// EXAMPLE 1: constant streams ===============================</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="nb">StmCst</span>(<span class="m">2</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">1</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span>)
+<span class="go">&gt; </span><span class="n">v</span>.<span class="nb">StmCascade</span>()
+<span class="go">/// Extra whitespace has been manually added for legibility.</span>
+<span class="go">/// The actual REPL output will not be aligned so nicely.</span>
+<span class="go">/// test_repl: remove_whitespace</span>
+<span class="go">[</span>
+<span class="go">  [        3:u8, undefined:u8, undefined:u8]v,</span>
+<span class="go">  [        3:u8,         2:u8, undefined:u8]v,</span>
+<span class="go">  [undefined:u8,         2:u8,         1:u8]v,</span>
+<span class="go">  [undefined:u8, undefined:u8,         1:u8]v</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Equivalent output can be produced with less overhead.</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// In the value below, the undefined elements above have</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// been replaced by concrete values, but that's fine.</span>
+<span class="go">&gt; </span><span class="nb">StmCst</span>(<span class="m">2</span>, <span class="n">v</span>)
+<span class="go">[</span>
+<span class="go">  [3:u8, 2:u8, 1:u8]v,</span>
+<span class="go">  [3:u8, 2:u8, 1:u8]v,</span>
+<span class="go">  [3:u8, 2:u8, 1:u8]v,</span>
+<span class="go">  [3:u8, 2:u8, 1:u8]v</span>
+<span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// EXAMPLE 2: StmSlide =======================================</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">u</span>.<span class="nb">StmSlide</span>(<span class="m">3</span>)
+<span class="go">[[1:u8, 2:u8, 3:u8]v, [2:u8, 3:u8, 4:u8]v, [3:u8, 4:u8, 5:u8]v]s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// StmSlide(3) has a shift register of size 2, and StmCascade</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// also adds some shift registers (0 + 1 + 2).</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// TOTAL COST: 5 registers (each with 8 bits)</span>
+<span class="go">&gt; </span><span class="n">u</span>.<span class="nb">StmSlide</span>(<span class="m">3</span>).<span class="nb">StmCascade</span>()
+<span class="go">/// Extra whitespace has been manually added for legibility.</span>
+<span class="go">/// The actual REPL output will not be aligned so nicely.</span>
+<span class="go">/// test_repl: remove_whitespace</span>
+<span class="go">[</span>
+<span class="go">  [        1:u8,         1:u8,         1:u8]v,</span>
+<span class="go">  [        2:u8,         2:u8,         2:u8]v,</span>
+<span class="go">  [        3:u8,         3:u8,         3:u8]v,</span>
+<span class="go">  [undefined:u8,         4:u8,         4:u8]v,</span>
+<span class="go">  [undefined:u8, undefined:u8,         5:u8]v</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Equivalent output can be produced with less overhead.</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// In the value below, the undefined elements above have</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// been replaced by concrete values, but that's fine.</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// StmExtendBy(2) is free; it just changes the stream length.</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// StmMap(v =&gt; VecCst(3, v[0])) is also basically free;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// it simply increases the fanout of v[0].</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// All that remains is StmSlide(3).</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// TOTAL COST: 2 registers (each with 8 bits)</span>
+<span class="go">&gt; </span><span class="n">u</span>.<span class="nb">StmExtendBy</span>(<span class="m">2</span>).<span class="nb">StmSlide</span>(<span class="m">3</span>).<span class="nb">StmMap</span>(<span class="n">v</span> <span class="p">=&gt;</span> <span class="nb">VecCst</span>(<span class="m">3</span>, <span class="n">v</span><span class="p">[</span><span class="m">0</span><span class="p">]</span>))
+<span class="go">[</span>
+<span class="go">  [1:u8, 1:u8, 1:u8]v,</span>
+<span class="go">  [2:u8, 2:u8, 2:u8]v,</span>
+<span class="go">  [3:u8, 3:u8, 3:u8]v,</span>
+<span class="go">  [4:u8, 4:u8, 4:u8]v,</span>
+<span class="go">  [5:u8, 5:u8, 5:u8]v</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// We can even get rid of StmSlide, since we only need the</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// first element!</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// TOTAL COST: 0 registers</span>
+<span class="go">&gt; </span><span class="n">u</span>.<span class="nb">StmMap</span>(<span class="n">x</span> <span class="p">=&gt;</span> <span class="nb">VecCst</span>(<span class="m">3</span>, <span class="n">x</span>))
+<span class="go">[</span>
+<span class="go">  [1:u8, 1:u8, 1:u8]v,</span>
+<span class="go">  [2:u8, 2:u8, 2:u8]v,</span>
+<span class="go">  [3:u8, 3:u8, 3:u8]v,</span>
+<span class="go">  [4:u8, 4:u8, 4:u8]v,</span>
+<span class="go">  [5:u8, 5:u8, 5:u8]v</span>
+<span class="go">]s</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>It must be possible to losslessly convert the input integers to the target type.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>,  <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce an unsigned output when the inputs are signed</span>
+<span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>:<span class="p">[</span><span class="kt">u44</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDotCascaded cannot be reshaped to u44.</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce a 15-bit output when the inputs are 16 bits.</span>
+<span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>:<span class="p">[</span><span class="kt">i15</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDotCascaded cannot be reshaped to i15.</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a>, which is more user-friendly but may require more registers</p>
+</div>
+</dd></dl>
+
+<dl class="sirop function">
+<dt class="sig sig-object sirop" id="StmMapDotCascaded2">
+<span class="sig-name descname"><span class="pre">StmMapDotCascaded2</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">u44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n-(m-1)/2]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">K</span> <span class="pre">are</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">T</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">integer</span> <span class="pre">type</span></em><a class="headerlink" href="#StmMapDotCascaded2" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object sirop">
+<span class="sig-name descname"><span class="pre">StmMapDotCascaded2</span></span><em><span class="pre">:[T</span> <span class="pre">=</span> <span class="pre">i44]</span></em><span class="sig-paren">(</span><span class="pre">s1:</span> <span class="pre">Stm[Vec[I,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">s2:</span> <span class="pre">Stm[Vec[J,</span> <span class="pre">m],</span> <span class="pre">n],</span> <span class="pre">delay:</span> <span class="pre">K</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[T,</span> <span class="pre">n-(m-1)/2]</span><em><span class="pre">,</span> <span class="pre">where</span> <span class="pre">I,</span> <span class="pre">J,</span> <span class="pre">and</span> <span class="pre">T</span> <span class="pre">are</span> <span class="pre">integer</span> <span class="pre">types;</span> <span class="pre">K</span> <span class="pre">is</span> <span class="pre">an</span> <span class="pre">unsigned</span> <span class="pre">integer</span> <span class="pre">type</span></em></dt>
+<dd><div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.4.0.</span></p>
+</div>
+<p>Computes the dot product of each vector in <code class="docutils literal notranslate"><span class="pre">s1</span></code> with the corresponding vector in <code class="docutils literal notranslate"><span class="pre">s2</span></code>.
+<code class="docutils literal notranslate"><span class="pre">s1</span></code> and <code class="docutils literal notranslate"><span class="pre">s2</span></code> must be cascaded like the output of <a class="reference internal" href="#StmCascade2" title="StmCascade2"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade2</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">delay</span></code> is the number of internal registers to enable in the DSPs.
+Increasing this number will increase the design’s latency and increase its maximum clock frequency.
+It may also affect the design’s resource usage, depending on the context.</p>
+<p><a class="reference internal" href="#StmMapDotCascaded2" title="StmMapDotCascaded2"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded2</span></code></a> is implemented so that it maps to the <code class="docutils literal notranslate"><span class="pre">m18x18_sumof2</span></code> mode for the Agilex DSPs, with the chainin/chainout ports enabled.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>If the type <code class="docutils literal notranslate"><span class="pre">T</span></code> is wider than 64 bits, <a class="reference internal" href="#StmMapDotCascaded2" title="StmMapDotCascaded2"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded2</span></code></a> cannot be implemented using the <code class="docutils literal notranslate"><span class="pre">m18x18_sumof2</span></code> DSP mode.
+(64 is the maximum width of the <code class="docutils literal notranslate"><span class="pre">chainout</span></code> DSP port in this mode.)
+In this case, consider using <a class="reference internal" href="#StmMapDotTree" title="StmMapDotTree"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotTree</span></code></a> instead, which supports wider outputs.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span>,  <span class="m">4</span>:<span class="kt">i16</span>, <span class="m">5</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span> <span class="m">3</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span>, <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span>,  <span class="m">7</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">9</span>:<span class="kt">i16</span>, <span class="m">8</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span>, <span class="m">7</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// dot([1, 2, 3, 4, 5], [-1, 2, 3, -9, 8]) = 16</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// dot([3, 4, 5, 6, 7], [-9, 3, 3, 7, -2]) = 28</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  16:i44,</span>
+<span class="go">  28:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">1</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  16:i44,</span>
+<span class="go">  28:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">2</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44,</span>
+<span class="go">  undefined:i44</span>
+<span class="go">]s ++ [</span>
+<span class="go">  16:i44,</span>
+<span class="go">  28:i44</span>
+<span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// By default, the output type is either i44 (see above) or u44 (if both</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
+<span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2:<span class="p">[</span><span class="kt">i40</span><span class="p">]</span>(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">[</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40,</span>
+<span class="go">  undefined:i40</span>
+<span class="go">]s ++ [</span>
+<span class="go">  16:i40,</span>
+<span class="go">  28:i40</span>
+<span class="go">]s</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>It must be possible to losslessly convert the input integers to the target type.</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">u</span> = <span class="p">[[</span> <span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>,  <span class="m">5</span>:<span class="kt">i16</span>, <span class="m">6</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt; </span><span class="n">v</span> = <span class="p">[[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i16</span>, <span class="m">2</span>:<span class="kt">i16</span>, <span class="m">3</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">i16</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i16</span>, <span class="m">4</span>:<span class="kt">i16</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce an unsigned output when the inputs are signed</span>
+<span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2:<span class="p">[</span><span class="kt">u44</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDotCascaded2 cannot be reshaped to u44.</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// Can't produce a 15-bit output when the inputs are 16 bits.</span>
+<span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2:<span class="p">[</span><span class="kt">i15</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
+<span class="go">TypeError: Elements of type i16 in first stream of StmMapDotCascaded2 cannot be reshaped to i15.</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>, whose inputs should be cascaded using <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a> rather than <a class="reference internal" href="#StmCascade2" title="StmCascade2"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade2</span></code></a></p>
+</div>
 </dd></dl>
 
 <dl class="sirop function">
 <dt class="sig sig-object sirop" id="StmCascade">
-<span class="sig-name descname"><span class="pre">StmCascade</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[Vec[T,</span> <span class="pre">m],</span> <span class="pre">n]</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[Vec[T,</span> <span class="pre">m],</span> <span class="pre">n]</span><a class="headerlink" href="#StmCascade" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">StmCascade</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[Vec[T,</span> <span class="pre">m],</span> <span class="pre">n]</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[Vec[T,</span> <span class="pre">m],</span> <span class="pre">n+m-1]</span><a class="headerlink" href="#StmCascade" title="Link to this definition">#</a></dt>
 <dd><p>Delays each element of the vector by 1 cycle relative to the previous element.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span>, <span class="p">[</span><span class="m">7</span>:<span class="kt">u8</span>, <span class="m">8</span>:<span class="kt">u8</span>, <span class="m">9</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmCascade</span>()
+<span class="go">/// Extra whitespace has been manually added for legibility.</span>
+<span class="go">/// The actual REPL output will not be aligned so nicely.</span>
+<span class="go">/// test_repl: remove_whitespace</span>
 <span class="go">[</span>
 <span class="go">  undefined:Vec[u8, 3],</span>
 <span class="go">  undefined:Vec[u8, 3]</span>
 <span class="go">]s ++ [</span>
-<span class="go">  /* Values manually aligned for legibility */</span>
 <span class="go">  [        1:u8, undefined:u8, undefined:u8]v,</span>
 <span class="go">  [        4:u8,         2:u8, undefined:u8]v,</span>
 <span class="go">  [        7:u8,         5:u8,         3:u8]v,</span>
@@ -1023,6 +1670,65 @@ In other words, <a class="reference internal" href="#StmMapDot" title="StmMapDot
 <span class="go">  [undefined:u8, undefined:u8,         9:u8]v</span>
 <span class="go">]s</span>
 </pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmCascade2" title="StmCascade2"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade2</span></code></a>, which delays index <code class="docutils literal notranslate"><span class="pre">i</span></code> by <code class="docutils literal notranslate"><span class="pre">i/2</span></code> cycles</p>
+<p><a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>, which expects its input to be cascaded in this way</p>
+</div>
+</dd></dl>
+
+<dl class="sirop function">
+<dt class="sig sig-object sirop" id="StmCascade2">
+<span class="sig-name descname"><span class="pre">StmCascade2</span></span><span class="sig-paren">(</span><span class="pre">s:</span> <span class="pre">Stm[Vec[T,</span> <span class="pre">m],</span> <span class="pre">n]</span><span class="sig-paren">)</span><span><span class="pre">:</span></span><span class="w"> </span><span class="pre">Stm[Vec[T,</span> <span class="pre">m],</span> <span class="pre">n+(m-1)/2]</span><a class="headerlink" href="#StmCascade2" title="Link to this definition">#</a></dt>
+<dd><div class="versionadded">
+<p><span class="versionmodified added">Added in version 2.4.0.</span></p>
+</div>
+<p>Delays index <code class="docutils literal notranslate"><span class="pre">i</span></code> in the vector by <code class="docutils literal notranslate"><span class="pre">i/2</span></code> cycles.</p>
+<p>In other words, this is like <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a>, but with the stream first being split into chunks of size 2.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">false</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">input</span> = <span class="nb">StmCount</span>(<span class="m">4</span>:<span class="kt">u8</span>).<span class="nb">StmMap</span>(<span class="n">t</span> <span class="p">=&gt;</span> <span class="nb">VecCount</span>(<span class="m">5</span>, <span class="m">10</span> <span class="o">+</span> <span class="m">5</span> <span class="o">*</span> <span class="n">t</span>))
+<span class="go">&gt; </span><span class="n">input</span>
+<span class="go">[</span>
+<span class="go">  [10:u8, 11:u8, 12:u8, 13:u8, 14:u8]v,</span>
+<span class="go">  [15:u8, 16:u8, 17:u8, 18:u8, 19:u8]v,</span>
+<span class="go">  [20:u8, 21:u8, 22:u8, 23:u8, 24:u8]v,</span>
+<span class="go">  [25:u8, 26:u8, 27:u8, 28:u8, 29:u8]v</span>
+<span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">input</span>.<span class="nb">StmCascade2</span>()
+<span class="go">/// Extra whitespace has been manually added for legibility.</span>
+<span class="go">/// The actual REPL output will not be aligned so nicely.</span>
+<span class="go">/// test_repl: remove_whitespace</span>
+<span class="go">[</span>
+<span class="go">  [       10:u8,        11:u8, undefined:u8, undefined:u8, undefined:u8]v,</span>
+<span class="go">  [       15:u8,        16:u8,        12:u8,        13:u8, undefined:u8]v,</span>
+<span class="go">  [       20:u8,        21:u8,        17:u8,        18:u8,        14:u8]v,</span>
+<span class="go">  [       25:u8,        26:u8,        22:u8,        23:u8,        19:u8]v,</span>
+<span class="go">  [undefined:u8, undefined:u8,        27:u8,        28:u8,        24:u8]v,</span>
+<span class="go">  [undefined:u8, undefined:u8, undefined:u8, undefined:u8,        29:u8]v</span>
+<span class="go">]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// It works for even-length vectors too, of course</span>
+<span class="go">&gt; </span><span class="n">input</span>.<span class="nb">StmMap</span>(<span class="n">v</span> <span class="p">=&gt;</span> <span class="n">v</span>.<span class="nb">VecTake</span>(<span class="n">v</span>.<span class="n">VecLength</span>() <span class="o">-</span> <span class="m">1</span>)).<span class="nb">StmCascade2</span>()
+<span class="go">/// Extra whitespace has been manually added for legibility.</span>
+<span class="go">/// The actual REPL output will not be aligned so nicely.</span>
+<span class="go">/// test_repl: remove_whitespace</span>
+<span class="go">[</span>
+<span class="go">  [       10:u8,        11:u8, undefined:u8, undefined:u8]v,</span>
+<span class="go">  [       15:u8,        16:u8,        12:u8,        13:u8]v,</span>
+<span class="go">  [       20:u8,        21:u8,        17:u8,        18:u8]v,</span>
+<span class="go">  [       25:u8,        26:u8,        22:u8,        23:u8]v,</span>
+<span class="go">  [undefined:u8, undefined:u8,        27:u8,        28:u8]v</span>
+<span class="go">]s</span>
+</pre></div>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<p><a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a>, which delays index <code class="docutils literal notranslate"><span class="pre">i</span></code> by <code class="docutils literal notranslate"><span class="pre">i</span></code> cycles</p>
+<p><a class="reference internal" href="#StmMapDotCascaded2" title="StmMapDotCascaded2"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded2</span></code></a>, which expects its input to be cascaded in this way</p>
 </div>
 </dd></dl>
 

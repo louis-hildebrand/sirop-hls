@@ -404,6 +404,7 @@ For example, <code class="docutils literal notranslate"><span class="pre">(42:u8
 <h2>Accessing Elements in a Tuple<a class="headerlink" href="#accessing-elements-in-a-tuple" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">x.0</span></code> accesses the first element in the tuple, <code class="docutils literal notranslate"><span class="pre">x.1</span></code> accesses the second element, <code class="docutils literal notranslate"><span class="pre">x.2</span></code> accesses the third element, and so on.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">x</span> = (<span class="m">42</span>:<span class="kt">u8</span>, <span class="l">true</span>, <span class="l">false</span>, <span class="o">-</span><span class="m">5</span>:<span class="kt">i16</span>)
+<span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="n">x</span>.<span class="m">0</span>
 <span class="go">42:u8</span>
 <span class="go">&gt; </span><span class="n">x</span>.<span class="m">1</span>
@@ -412,6 +413,9 @@ For example, <code class="docutils literal notranslate"><span class="pre">(42:u8
 <span class="go">false</span>
 <span class="go">&gt; </span><span class="n">x</span>.<span class="m">3</span>
 <span class="go">-5:i16</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">x</span>.<span class="m">4</span>
+<span class="go">TypeError: Index 4 is out of bounds for tuple of length 4.</span>
 </pre></div>
 </div>
 </section>

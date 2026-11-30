@@ -399,9 +399,9 @@ It is not possible to read a stream out of order (skipping elements, rewinding, 
 <span id="physical-logical-stream"></span><h2>Parts of a Stream<a class="headerlink" href="#parts-of-a-stream" title="Link to this heading">#</a></h2>
 <p>Sirop streams have two parts: a “physical prefix” and a “logical part.”
 To see why, consider the following <a class="reference external" href="https://en.wikipedia.org/wiki/Digital_timing_diagram">timing diagram</a>:</p>
-<a class="only-dark reference internal image-reference" href="../_images/physical-logical-stream.svg"><img alt="../_images/physical-logical-stream.svg" class="only-dark" src="../_images/physical-logical-stream.svg" style="width: 587.5px; height: 65.0px;" />
+<a class="only-dark reference internal image-reference" href="../_images/physical-logical-stream.svg"><img alt="../_images/physical-logical-stream.svg" class="only-dark" src="../_images/physical-logical-stream.svg" style="width: 782.5px; height: 85.0px;" />
 </a>
-<a class="only-light reference internal image-reference" href="../_images/physical-logical-stream1.svg"><img alt="../_images/physical-logical-stream1.svg" class="only-light" src="../_images/physical-logical-stream1.svg" style="width: 587.5px; height: 65.0px;" />
+<a class="only-light reference internal image-reference" href="../_images/physical-logical-stream1.svg"><img alt="../_images/physical-logical-stream1.svg" class="only-light" src="../_images/physical-logical-stream1.svg" style="width: 782.5px; height: 85.0px;" />
 </a>
 <p>What <em>logical</em> data does this stream carry?
 There is more than one possible interpretation:</p>
@@ -421,6 +421,17 @@ There is more than one possible interpretation:</p>
 <p>The part before the <code class="docutils literal notranslate"><span class="pre">++</span></code> is the “physical prefix.”
 We will see these outputs if we observe a design running on a physical FPGA, but they are not part of the logical output we care about.
 The part after the <code class="docutils literal notranslate"><span class="pre">++</span></code> is the “logical part.”</p>
+<p>Streams are <em>homogeneous</em> collections; all their elements must have the same type.</p>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u16</span><span class="p">]</span><span class="n">s</span>
+<span class="go">TypeError: Inconsistent element types in stream literal: u16, u8</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">m</span> = <span class="m">2</span>:<span class="kt">u32</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="l">undefined</span>:<span class="kt">Vec</span><span class="p">[</span><span class="kt">u8</span>, <span class="n">m</span><span class="p">]</span>, <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span> <span class="c c-Singleline">// different lengths!</span>
+<span class="go">TypeError: Inconsistent element types in stream literal: Vec[u8, 1], Vec[u8, m] (note: relevant constants include m = 2:u32)</span>
+<span class="go">&gt; </span><span class="p">[</span><span class="l">undefined</span>:<span class="kt">Vec</span><span class="p">[</span><span class="kt">u8</span>, <span class="n">m</span><span class="p">]</span>, <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">v</span><span class="p">]</span><span class="n">s</span> <span class="c c-Singleline">// OK</span>
+<span class="go">[undefined:Vec[u8, 2], [1:u8, 2:u8]v]s</span>
+</pre></div>
+</div>
 <section id="controlling-the-physical-prefix">
 <h3>Controlling the Physical Prefix<a class="headerlink" href="#controlling-the-physical-prefix" title="Link to this heading">#</a></h3>
 <p>Why even write down the physical prefix if we don’t care about it?

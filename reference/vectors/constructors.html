@@ -398,7 +398,9 @@ For example, <code class="docutils literal notranslate"><span class="pre">[1:u8,
 <h2>Building an Arbitrary Vector<a class="headerlink" href="#building-an-arbitrary-vector" title="Link to this heading">#</a></h2>
 <p>An arbitrary vector of length <code class="docutils literal notranslate"><span class="pre">n</span></code> can be created using the expression <code class="docutils literal notranslate"><span class="pre">vbuild(n)</span> <span class="pre">{</span> <span class="pre">(i:</span> <span class="pre">T)</span> <span class="pre">=&gt;</span> <span class="pre">/*</span> <span class="pre">expression</span> <span class="pre">for</span> <span class="pre">value</span> <span class="pre">at</span> <span class="pre">index</span> <span class="pre">i</span> <span class="pre">*/</span> <span class="pre">}</span></code>.
 For example:</p>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">v</span>1 = <span class="n">vbuild</span>(<span class="m">6</span>) { (<span class="n">i</span>: <span class="kt">u8</span>) <span class="p">=&gt;</span> <span class="n">i</span> <span class="o">*</span> <span class="n">i</span> }
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">print</span>_<span class="n">width</span> = <span class="m">100</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">v</span>1 = <span class="n">vbuild</span>(<span class="m">6</span>) { (<span class="n">i</span>: <span class="kt">u8</span>) <span class="p">=&gt;</span> <span class="n">i</span> <span class="o">*</span> <span class="n">i</span> }
 <span class="go">&gt; </span><span class="n">v</span>1
 <span class="go">[0:u8, 1:u8, 4:u8, 9:u8, 16:u8, 25:u8]v</span>
 <span class="go">&gt;</span>
@@ -410,14 +412,7 @@ For example:</p>
 <span class="go">&gt; </span><span class="c c-Singleline">// VecZip(v1, v2)</span>
 <span class="go">&gt; </span><span class="n">v</span>3 = <span class="n">vbuild</span>(<span class="m">6</span>) { (<span class="n">i</span>: <span class="kt">u32</span>) <span class="p">=&gt;</span> (<span class="n">v</span>1<span class="p">[</span><span class="n">i</span><span class="p">]</span>, <span class="n">v</span>2<span class="p">[</span><span class="m">5</span> <span class="o">-</span> <span class="n">i</span><span class="p">]</span>) }
 <span class="go">&gt; </span><span class="n">v</span>3
-<span class="go">[</span>
-<span class="go">  (0:u8, 30:u8),</span>
-<span class="go">  (1:u8, 21:u8),</span>
-<span class="go">  (4:u8, 14:u8),</span>
-<span class="go">  (9:u8, 9:u8),</span>
-<span class="go">  (16:u8, 6:u8),</span>
-<span class="go">  (25:u8, 5:u8)</span>
-<span class="go">]v</span>
+<span class="go">[(0:u8, 30:u8), (1:u8, 21:u8), (4:u8, 14:u8), (9:u8, 9:u8), (16:u8, 6:u8), (25:u8, 5:u8)]v</span>
 </pre></div>
 </div>
 <div class="admonition warning">
