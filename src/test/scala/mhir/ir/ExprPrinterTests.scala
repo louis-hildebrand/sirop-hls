@@ -713,6 +713,50 @@ class ExprPrinterTests extends AnyFunSuite {
     assert(actualMultiLine == expectedMultiLine)
   }
 
+  test("sbuild!") {
+    val e = StmBuild(
+      n = C(4)(U8),
+      delay = Tuple()(),
+      initData = Undefined(U8),
+      nextData = C(42)(U8),
+      valid = True,
+      accumulators = Map(),
+      producers = Map()
+    )(annotations = Set(RegisterAnnotation(false)))
+
+    val expectedOneLine = "sbuild!(4:u8)(42:u8, true) {} {}"
+    val actualOneLine = ExprPrinter.displayOneLine(e)
+    assert(actualOneLine == expectedOneLine)
+
+    val expectedMultiline =
+      """sbuild!(4:u8)(42:u8, true) {} {}
+        |""".stripMargin.stripTrailing
+    val actualMultiline = ExprPrinter.displayMultiLine(e)
+    assert(actualMultiline == expectedMultiline)
+  }
+
+  test("sbuild#") {
+    val e = StmBuild(
+      n = C(4)(U8),
+      delay = Tuple()(),
+      initData = Undefined(U8),
+      nextData = C(42)(U8),
+      valid = True,
+      accumulators = Map(),
+      producers = Map()
+    )(annotations = Set(RegisterAnnotation(true)))
+
+    val expectedOneLine = "sbuild#(4:u8)(42:u8, true) {} {}"
+    val actualOneLine = ExprPrinter.displayOneLine(e)
+    assert(actualOneLine == expectedOneLine)
+
+    val expectedMultiline =
+      """sbuild#(4:u8)(42:u8, true) {} {}
+        |""".stripMargin.stripTrailing
+    val actualMultiline = ExprPrinter.displayMultiLine(e)
+    assert(actualMultiline == expectedMultiline)
+  }
+
   test("LetStm") {
     val n = 6
     val s1 = Param("s1", -1)(Missing)
