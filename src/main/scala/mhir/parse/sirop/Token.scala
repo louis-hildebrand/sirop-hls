@@ -967,6 +967,17 @@ case class BangToken(loc: SourcePoint) extends Token {
   */
 object BangToken extends SymbolCategory("!")
 
+/** The symbol "#".
+  */
+case class HashToken(loc: SourcePoint) extends Token {
+  override def category: TokenCategory = HashToken
+  override def original: String = "#"
+}
+
+/** Category of [[HashToken]].
+  */
+object HashToken extends SymbolCategory("#")
+
 /** The symbol "~".
   */
 case class TildeToken(loc: SourcePoint) extends Token {
