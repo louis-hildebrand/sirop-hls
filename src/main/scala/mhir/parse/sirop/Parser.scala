@@ -1035,9 +1035,14 @@ object Parser {
       constants: Map[Param, Type]
   ): (StmBuild, Seq[Token]) = {
     val (_, rest1) = expect(SbuildToken, tokens)
-    val (_, rest2) = expect(LeftParToken, rest1)
-    val ((n, delay), rest3) = {
-      val (n, rest2_1) = parseExpr(rest2, constants)
+    val (outReg, rest2) = rest1.headOption match {
+      case Some(_: BangToken) => (Some(false), rest1.tail)
+      case Some(_: HashToken) => (Some(true), rest1.tail)
+      case _                  => (None, rest1)
+    }
+    val (_, rest3) = expect(LeftParToken, rest2)
+    val ((n, delay), rest4) = {
+      val (n, rest2_1) = parseExpr(rest3, constants)
       rest2_1.headOption match {
         case Some(_: AtToken) =>
           val (_, rest2_2) = expect(AtToken, rest2_1)
@@ -1047,37 +1052,46 @@ object Parser {
           ((n, Tuple()()), rest2_1)
       }
     }
-    val (_, rest4) = expect(RightParToken, rest3)
-    val (_, rest5) = expect(LeftParToken, rest4)
-    val ((initData, nextData, valid), rest6) = {
-      val (out0, rest5_1) = parseExpr(rest5, constants)
-      val (_, rest5_2) = expect(CommaToken, rest5_1)
-      val (out1, rest5_3) = parseExpr(rest5_2, constants)
-      rest5_3.headOption match {
+    val (_, rest5) = expect(RightParToken, rest4)
+    val (_, rest6) = expect(LeftParToken, rest5)
+    val ((initData, nextData, valid), rest7) = {
+      val (out0, rest6_1) = parseExpr(rest6, constants)
+      val (_, rest6_2) = expect(CommaToken, rest6_1)
+      val (out1, rest6_3) = parseExpr(rest6_2, constants)
+      rest6_3.headOption match {
         case Some(_: CommaToken) =>
-          val (_, rest5_4) = expect(CommaToken, rest5_3)
-          val (out2, rest5_5) = parseExpr(rest5_4, constants)
+          val (_, rest6_4) = expect(CommaToken, rest6_3)
+          val (out2, rest6_5) = parseExpr(rest6_4, constants)
           val initData = out0
           val nextData = out1
           val valid = out2
-          ((initData, nextData, valid), rest5_5)
+          ((initData, nextData, valid), rest6_5)
         case _ =>
           val initData = Undefined(Missing)
           val nextData = out0
           val valid = out1
-          ((initData, nextData, valid), rest5_3)
+          ((initData, nextData, valid), rest6_3)
       }
     }
-    val (_, rest7) = expect(RightParToken, rest6)
-    val (_, rest8) = expect(LeftCurlyToken, rest7)
-    val (accumulators, rest9) = parseAccumulators(rest8, constants)
-    val (_, rest10) = expect(RightCurlyToken, rest9)
-    val (_, rest11) = expect(LeftCurlyToken, rest10)
-    val (producers, rest12) = parseProducers(rest11, constants)
-    val (_, rest13) = expect(RightCurlyToken, rest12)
-    val sbuild =
-      StmBuild(n, delay, initData, nextData, valid, accumulators, producers)()
-    (sbuild, rest13)
+    val (_, rest8) = expect(RightParToken, rest7)
+    val (_, rest9) = expect(LeftCurlyToken, rest8)
+    val (accumulators, rest10) = parseAccumulators(rest9, constants)
+    val (_, rest11) = expect(RightCurlyToken, rest10)
+    val (_, rest12) = expect(LeftCurlyToken, rest11)
+    val (producers, rest13) = parseProducers(rest12, constants)
+    val (_, rest14) = expect(RightCurlyToken, rest13)
+    val annotations =
+      outReg.map(RegisterAnnotation(_)).toSet[StmBuildAnnotation]
+    val sbuild = StmBuild(
+      n,
+      delay,
+      initData,
+      nextData,
+      valid,
+      accumulators,
+      producers
+    )(annotations = annotations)
+    (sbuild, rest14)
   }
 
   private def parseAccumulators(
