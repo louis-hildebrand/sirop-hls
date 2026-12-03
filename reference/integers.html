@@ -465,7 +465,9 @@ For example, <code class="docutils literal notranslate"><span class="pre">42:u8<
 <span class="go">[false, true, false, true, false, true, false]v</span>
 <span class="go">&gt; </span><span class="nb">bits</span>(<span class="m">42</span>:<span class="kt">i7</span>)  <span class="c c-Singleline">// 0b0101010</span>
 <span class="go">[false, true, false, true, false, true, false]v</span>
-<span class="go">&gt; </span><span class="nb">bits</span>(<span class="o">-</span><span class="m">42</span>:<span class="kt">i7</span>) <span class="c c-Singleline">// 0b1010110</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="o">-</span><span class="m">42</span>:<span class="kt">i7</span>
+<span class="go">&gt; </span><span class="nb">bits</span>(<span class="n">x</span>) <span class="c c-Singleline">// 0b1010110</span>
 <span class="go">[true, false, true, false, true, true, false]v</span>
 </pre></div>
 </div>
@@ -502,7 +504,8 @@ For signed integers, this involves <a class="reference external" href="https://e
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// The target bitwidth can be equal to the original bitwidth</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (although it's pointless to do this)</span>
-<span class="go">&gt; </span><span class="nb">pad8</span>(<span class="o">-</span><span class="m">5</span>:<span class="kt">i8</span>)
+<span class="go">&gt; </span><span class="n">x</span> = <span class="o">-</span><span class="m">5</span>:<span class="kt">i8</span>
+<span class="go">&gt; </span><span class="nb">pad8</span>(<span class="n">x</span>)
 <span class="go">-5:i8</span>
 <span class="go">&gt; </span><span class="nb">pad0</span>(<span class="m">0</span>:<span class="kt">u0</span>)
 <span class="go">0:u0</span>
@@ -535,7 +538,8 @@ For signed integers, this involves <a class="reference external" href="https://e
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// The target bitwidth can be equal to the original bitwidth</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (although it's pointless to do this)</span>
-<span class="go">&gt; </span><span class="nb">truncate8</span>(<span class="o">-</span><span class="m">5</span>:<span class="kt">i8</span>)
+<span class="go">&gt; </span><span class="n">x</span> = <span class="o">-</span><span class="m">5</span>:<span class="kt">i8</span>
+<span class="go">&gt; </span><span class="nb">truncate8</span>(<span class="n">x</span>)
 <span class="go">-5:i8</span>
 <span class="go">&gt; </span><span class="nb">truncate0</span>(<span class="m">0</span>:<span class="kt">u0</span>)
 <span class="go">0:u0</span>
@@ -577,7 +581,9 @@ For signed integers, this involves <a class="reference external" href="https://e
 <span class="go">42:i9</span>
 <span class="go">&gt; </span><span class="nb">sign</span>(<span class="m">0</span>:<span class="kt">u0</span>)
 <span class="go">0:i1</span>
-<span class="go">&gt; </span><span class="nb">sign</span>(<span class="m">256</span>:<span class="kt">u16</span>)
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="m">256</span>:<span class="kt">u16</span>
+<span class="go">&gt; </span><span class="nb">sign</span>(<span class="n">x</span>)
 <span class="go">256:i17</span>
 </pre></div>
 </div>
@@ -595,7 +601,9 @@ For signed integers, this involves <a class="reference external" href="https://e
 <span class="go">42:u8</span>
 <span class="go">&gt; </span><span class="nb">unsign</span>(<span class="m">0</span>:<span class="kt">i1</span>)
 <span class="go">0:u0</span>
-<span class="go">&gt; </span><span class="nb">unsign</span>(<span class="m">256</span>:<span class="kt">i17</span>)
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="m">256</span>:<span class="kt">i17</span>
+<span class="go">&gt; </span><span class="nb">unsign</span>(<span class="n">x</span>)
 <span class="go">256:u16</span>
 </pre></div>
 </div>
@@ -624,22 +632,25 @@ For signed integers, this involves <a class="reference external" href="https://e
 <li><p><code class="docutils literal notranslate"><span class="pre">+%</span></code>: the value wraps around on overflow</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">+^</span></code>: the return type is wide enough that overflow is impossible</p></li>
 </ul>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="c c-Singleline">// (+) Overflow that produces undefined</span>
-<span class="go">&gt; </span><span class="m">255</span>:<span class="kt">u8</span> <span class="o">+</span> <span class="m">1</span>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">U</span>8 = <span class="m">255</span>:<span class="kt">u8</span>
+<span class="go">&gt; </span><span class="n">MIN</span>_<span class="n">I</span>5 = <span class="o">-</span><span class="m">16</span>:<span class="kt">i5</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (+) Overflow that produces undefined</span>
+<span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">U</span>8 <span class="o">+</span> <span class="m">1</span>
 <span class="go">undefined:u8</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">16</span>:<span class="kt">i5</span> <span class="o">+</span> <span class="o">-</span><span class="m">1</span>
+<span class="go">&gt; </span><span class="n">MIN</span>_<span class="n">I</span>5 <span class="o">+</span> <span class="o">-</span><span class="m">1</span>
 <span class="go">undefined:i5</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (+%) Wrapping overflow</span>
-<span class="go">&gt; </span><span class="m">255</span>:<span class="kt">u8</span> <span class="o">+%</span> <span class="m">1</span>
+<span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">U</span>8 <span class="o">+%</span> <span class="m">1</span>
 <span class="go">0:u8</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">16</span>:<span class="kt">i5</span> <span class="o">+%</span> <span class="o">-</span><span class="m">1</span>
+<span class="go">&gt; </span><span class="n">MIN</span>_<span class="n">I</span>5 <span class="o">+%</span> <span class="o">-</span><span class="m">1</span>
 <span class="go">15:i5</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (+^) Prevent overflow by producing wider result</span>
-<span class="go">&gt; </span><span class="m">255</span>:<span class="kt">u8</span> <span class="o">+^</span> <span class="m">1</span>
+<span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">U</span>8 <span class="o">+^</span> <span class="m">1</span>
 <span class="go">256:u9</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">16</span>:<span class="kt">i5</span> <span class="o">+^</span> <span class="o">-</span><span class="m">1</span>
+<span class="go">&gt; </span><span class="n">MIN</span>_<span class="n">I</span>5 <span class="o">+^</span> <span class="o">-</span><span class="m">1</span>
 <span class="go">-17:i6</span>
 </pre></div>
 </div>
@@ -652,22 +663,24 @@ For signed integers, this involves <a class="reference external" href="https://e
 <li><p><code class="docutils literal notranslate"><span class="pre">-%</span></code>: the value wraps around on overflow</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">-^</span></code>: the return type is wide enough that overflow is impossible</p></li>
 </ul>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="c c-Singleline">// (-) Overflow that produces undefined</span>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">I</span>5 = <span class="m">15</span>:<span class="kt">i5</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (-) Overflow that produces undefined</span>
 <span class="go">&gt; </span><span class="m">0</span>:<span class="kt">u8</span> <span class="o">-</span> <span class="m">1</span>
 <span class="go">undefined:u8</span>
-<span class="go">&gt; </span><span class="m">15</span>:<span class="kt">i5</span> <span class="o">-</span> (<span class="o">-</span><span class="m">1</span>)
+<span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">I</span>5 <span class="o">-</span> (<span class="o">-</span><span class="m">1</span>)
 <span class="go">undefined:i5</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (-%) Wrapping overflow</span>
 <span class="go">&gt; </span><span class="m">0</span>:<span class="kt">u8</span> <span class="o">-%</span> <span class="m">1</span>
 <span class="go">255:u8</span>
-<span class="go">&gt; </span><span class="m">15</span>:<span class="kt">i5</span> <span class="o">-%</span> (<span class="o">-</span><span class="m">1</span>)
+<span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">I</span>5 <span class="o">-%</span> (<span class="o">-</span><span class="m">1</span>)
 <span class="go">-16:i5</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (+%) Prevent overflow by producing wider result</span>
 <span class="go">&gt; </span><span class="m">0</span>:<span class="kt">u8</span> <span class="o">-^</span> <span class="m">1</span>
 <span class="go">-1:i10</span>
-<span class="go">&gt; </span><span class="m">15</span>:<span class="kt">i5</span> <span class="o">-^</span> (<span class="o">-</span><span class="m">1</span>)
+<span class="go">&gt; </span><span class="n">MAX</span>_<span class="n">I</span>5 <span class="o">-^</span> (<span class="o">-</span><span class="m">1</span>)
 <span class="go">16:i6</span>
 </pre></div>
 </div>
@@ -680,22 +693,25 @@ For signed integers, this involves <a class="reference external" href="https://e
 <li><p><code class="docutils literal notranslate"><span class="pre">*%</span></code>: the value wraps around on overflow</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">*^</span></code>: the return type is wide enough that overflow is impossible</p></li>
 </ul>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="c c-Singleline">// (*) Overflow that produces undefined</span>
-<span class="go">&gt; </span><span class="m">128</span>:<span class="kt">u8</span> <span class="o">*</span> <span class="m">2</span>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">BIG</span>_<span class="n">U</span>8 = <span class="m">128</span>:<span class="kt">u8</span>
+<span class="go">&gt; </span><span class="n">SMALL</span>_<span class="n">I</span>8 = <span class="o">-</span><span class="m">65</span>:<span class="kt">i8</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// (*) Overflow that produces undefined</span>
+<span class="go">&gt; </span><span class="n">BIG</span>_<span class="n">U</span>8 <span class="o">*</span> <span class="m">2</span>
 <span class="go">undefined:u8</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">65</span>:<span class="kt">i8</span> <span class="o">*</span> <span class="m">2</span>
+<span class="go">&gt; </span><span class="n">SMALL</span>_<span class="n">I</span>8 <span class="o">*</span> <span class="m">2</span>
 <span class="go">undefined:i8</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (*%) Wrapping overflow</span>
-<span class="go">&gt; </span><span class="m">128</span>:<span class="kt">u8</span> <span class="o">*%</span> <span class="m">2</span>
+<span class="go">&gt; </span><span class="n">BIG</span>_<span class="n">U</span>8 <span class="o">*%</span> <span class="m">2</span>
 <span class="go">0:u8</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">65</span>:<span class="kt">i8</span> <span class="o">*%</span> <span class="m">2</span>
+<span class="go">&gt; </span><span class="n">SMALL</span>_<span class="n">I</span>8 <span class="o">*%</span> <span class="m">2</span>
 <span class="go">126:i8</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (*^) Prevent overflow by producing wider result</span>
-<span class="go">&gt; </span><span class="m">128</span>:<span class="kt">u8</span> <span class="o">*</span>^ <span class="m">2</span>
+<span class="go">&gt; </span><span class="n">BIG</span>_<span class="n">U</span>8 <span class="o">*</span>^ <span class="m">2</span>
 <span class="go">256:u10</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">65</span>:<span class="kt">i8</span> <span class="o">*</span>^ <span class="m">2</span>
+<span class="go">&gt; </span><span class="n">SMALL</span>_<span class="n">I</span>8 <span class="o">*</span>^ <span class="m">2</span>
 <span class="go">-130:i10</span>
 </pre></div>
 </div>
@@ -704,84 +720,74 @@ For signed integers, this involves <a class="reference external" href="https://e
 <section id="bitwise-operators">
 <h3>Bitwise Operators<a class="headerlink" href="#bitwise-operators" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">&lt;&lt;</span></code> performs a bitwise left shift.</p>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="m">5</span>:<span class="kt">u4</span> <span class="o">&lt;&lt;</span> <span class="m">0</span> <span class="c c-Singleline">// 0b0101</span>
-<span class="go">5:u4</span>
-<span class="go">&gt; </span><span class="m">5</span>:<span class="kt">u4</span> <span class="o">&lt;&lt;</span> <span class="m">1</span> <span class="c c-Singleline">// 0b1010</span>
-<span class="go">10:u4</span>
-<span class="go">&gt; </span><span class="m">5</span>:<span class="kt">u4</span> <span class="o">&lt;&lt;</span> <span class="m">2</span> <span class="c c-Singleline">// 0b0100</span>
-<span class="go">4:u4</span>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">x</span> = <span class="m">5</span>:<span class="kt">u4</span>
+<span class="go">&gt; </span>(<span class="n">x</span> <span class="o">&lt;&lt;</span> <span class="m">0</span> <span class="cm">/*0b0101*/</span>, <span class="n">x</span> <span class="o">&lt;&lt;</span> <span class="m">1</span> <span class="cm">/*0b1010*/</span>, <span class="n">x</span> <span class="o">&lt;&lt;</span> <span class="m">2</span> <span class="cm">/*0b0100*/</span>)
+<span class="go">(5:u4, 10:u4, 4:u4)</span>
 <span class="go">&gt;</span>
-<span class="go">&gt; </span><span class="m">5</span>:<span class="kt">i4</span> <span class="o">&lt;&lt;</span> <span class="m">0</span> <span class="c c-Singleline">// 0b0101</span>
-<span class="go">5:i4</span>
-<span class="go">&gt; </span><span class="m">5</span>:<span class="kt">i4</span> <span class="o">&lt;&lt;</span> <span class="m">1</span> <span class="c c-Singleline">// 0b1010</span>
-<span class="go">-6:i4</span>
-<span class="go">&gt; </span><span class="m">5</span>:<span class="kt">i4</span> <span class="o">&lt;&lt;</span> <span class="m">2</span> <span class="c c-Singleline">// 0b0100</span>
-<span class="go">4:i4</span>
+<span class="go">&gt; </span><span class="n">y</span> = <span class="m">5</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span>(<span class="n">y</span> <span class="o">&lt;&lt;</span> <span class="m">0</span> <span class="cm">/*0b0101*/</span>, <span class="n">y</span> <span class="o">&lt;&lt;</span> <span class="m">1</span> <span class="cm">/*0b1010*/</span>, <span class="n">y</span> <span class="o">&lt;&lt;</span> <span class="m">2</span> <span class="cm">/*0b0100*/</span>)
+<span class="go">(5:i4, -6:i4, 4:i4)</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">&gt;&gt;</span></code> performs an arithmetic right shift.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="c c-Singleline">// Number is non-negative, so insert 0 at the left end</span>
-<span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span> <span class="o">&gt;&gt;</span> <span class="m">0</span> <span class="c c-Singleline">// 0b1010</span>
-<span class="go">10:u4</span>
-<span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span> <span class="o">&gt;&gt;</span> <span class="m">1</span> <span class="c c-Singleline">// 0b0101</span>
-<span class="go">5:u4</span>
-<span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span> <span class="o">&gt;&gt;</span> <span class="m">2</span> <span class="c c-Singleline">// 0b0010</span>
-<span class="go">2:u4</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="m">10</span>:<span class="kt">u4</span>
+<span class="go">&gt; </span>(<span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="m">0</span> <span class="cm">/*0b1010*/</span>, <span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="m">1</span> <span class="cm">/*0b0101*/</span>, <span class="n">x</span> <span class="o">&gt;&gt;</span> <span class="m">2</span> <span class="cm">/*0b0010*/</span>)
+<span class="go">(10:u4, 5:u4, 2:u4)</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Number is negative, so insert 1 at the left end</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span> <span class="o">&gt;&gt;</span> <span class="m">0</span> <span class="c c-Singleline">// 0b1010</span>
-<span class="go">-6:i4</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span> <span class="o">&gt;&gt;</span> <span class="m">1</span> <span class="c c-Singleline">// 0b1101</span>
-<span class="go">-3:i4</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span> <span class="o">&gt;&gt;</span> <span class="m">2</span> <span class="c c-Singleline">// 0b1110</span>
-<span class="go">-2:i4</span>
+<span class="go">&gt; </span><span class="n">y</span> = <span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span>(<span class="n">y</span> <span class="o">&gt;&gt;</span> <span class="m">0</span> <span class="cm">/*0b1010*/</span>, <span class="n">y</span> <span class="o">&gt;&gt;</span> <span class="m">1</span> <span class="cm">/*0b1101*/</span>, <span class="n">y</span> <span class="o">&gt;&gt;</span> <span class="m">2</span> <span class="cm">/*0b1110*/</span>)
+<span class="go">(-6:i4, -3:i4, -2:i4)</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">&gt;&gt;&gt;</span></code> performs a logical right shift.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="c c-Singleline">// Always insert 0 at the left end</span>
-<span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">0</span> <span class="c c-Singleline">// 0b1010</span>
-<span class="go">10:u4</span>
-<span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">1</span> <span class="c c-Singleline">// 0b0101</span>
-<span class="go">5:u4</span>
-<span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">2</span> <span class="c c-Singleline">// 0b0010</span>
-<span class="go">2:u4</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="m">10</span>:<span class="kt">u4</span>
+<span class="go">&gt; </span>(<span class="n">x</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">0</span> <span class="cm">/*0b1010*/</span>, <span class="n">x</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">1</span> <span class="cm">/*0b0101*/</span>, <span class="n">x</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">2</span> <span class="cm">/*0b0010*/</span>)
+<span class="go">(10:u4, 5:u4, 2:u4)</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Always insert 0 at the left end, even for negative numbers</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">0</span> <span class="c c-Singleline">// 0b1010</span>
-<span class="go">-6:i4</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">1</span> <span class="c c-Singleline">// 0b0101</span>
-<span class="go">5:i4</span>
-<span class="go">&gt; </span><span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">2</span> <span class="c c-Singleline">// 0b0010</span>
-<span class="go">2:i4</span>
+<span class="go">&gt; </span><span class="n">y</span> = <span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span>(<span class="n">y</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">0</span> <span class="cm">/*0b1010*/</span>, <span class="n">y</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">1</span> <span class="cm">/*0b0101*/</span>, <span class="n">y</span> <span class="o">&gt;&gt;&gt;</span> <span class="m">2</span> <span class="cm">/*0b0010*/</span>)
+<span class="go">(-6:i4, 5:i4, 2:i4)</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">&amp;</span></code> performs bitwise AND.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="m">3</span>:<span class="kt">u4</span> &amp; <span class="m">5</span>:<span class="kt">u4</span> <span class="c c-Singleline">// 0b0011 &amp; 0b0101</span>
 <span class="go">1:u4</span>
-<span class="go">&gt; </span>(<span class="m">3</span>:<span class="kt">i4</span>) &amp; (<span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>) <span class="c c-Singleline">// 0b0011 &amp; 0b1010</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="m">3</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span><span class="n">y</span> = <span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span><span class="n">x</span> &amp; <span class="n">y</span> <span class="c c-Singleline">// 0b0011 &amp; 0b1010</span>
 <span class="go">2:i4</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">|</span></code> performs bitwise OR.</p>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="m">3</span>:<span class="kt">u4</span> | <span class="m">5</span>:<span class="kt">u4</span> <span class="c c-Singleline">// 0b0011 | 0b0101</span>
 <span class="go">7:u4</span>
-<span class="go">&gt; </span>(<span class="m">3</span>:<span class="kt">i4</span>) | (<span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>) <span class="c c-Singleline">// 0b0011 | 0b1010</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="n">x</span> = <span class="m">3</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span><span class="n">y</span> = <span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span><span class="n">x</span> | <span class="n">y</span> <span class="c c-Singleline">// 0b0011 | 0b1010</span>
 <span class="go">-5:i4</span>
 </pre></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">~</span></code> performs bitwise NOT.</p>
-<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="m">10</span>:<span class="kt">u4</span>   <span class="c c-Singleline">// 0b1010</span>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span><span class="n">x</span> = <span class="m">10</span>:<span class="kt">u4</span>
+<span class="go">&gt; </span><span class="n">x</span>   <span class="c c-Singleline">// 0b1010</span>
 <span class="go">10:u4</span>
-<span class="go">&gt; </span>~<span class="m">10</span>:<span class="kt">u4</span>  <span class="c c-Singleline">// 0b0101</span>
+<span class="go">&gt; </span>~<span class="n">x</span>  <span class="c c-Singleline">// 0b0101</span>
 <span class="go">5:u4</span>
-<span class="go">&gt; </span>~~<span class="m">10</span>:<span class="kt">u4</span> <span class="c c-Singleline">// 0b1010</span>
+<span class="go">&gt; </span>~~<span class="n">x</span> <span class="c c-Singleline">// 0b1010</span>
 <span class="go">10:u4</span>
 <span class="go">&gt;</span>
-<span class="go">&gt; </span>(<span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>)   <span class="c c-Singleline">// 0b1010</span>
+<span class="go">&gt; </span><span class="n">y</span> = <span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>
+<span class="go">&gt; </span>(<span class="n">y</span>)   <span class="c c-Singleline">// 0b1010</span>
 <span class="go">-6:i4</span>
-<span class="go">&gt; </span>~(<span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>)  <span class="c c-Singleline">// 0b0101</span>
+<span class="go">&gt; </span>~(<span class="n">y</span>)  <span class="c c-Singleline">// 0b0101</span>
 <span class="go">5:i4</span>
-<span class="go">&gt; </span>~~(<span class="o">-</span><span class="m">6</span>:<span class="kt">i4</span>) <span class="c c-Singleline">// 0b1010</span>
+<span class="go">&gt; </span>~~(<span class="n">y</span>) <span class="c c-Singleline">// 0b1010</span>
 <span class="go">-6:i4</span>
 </pre></div>
 </div>
