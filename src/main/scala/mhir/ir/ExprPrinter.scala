@@ -444,7 +444,12 @@ object ExprPrinter {
               .mkString("{\n", ",\n", "\n}")
           }
         }
-        s"sbuild($lenAndDelayStr)($outStr) $accumulatorsStr $producersStr"
+        val reg = stm.registerAnnotation match {
+          case Some(true)  => "#"
+          case Some(false) => "!"
+          case None        => ""
+        }
+        s"sbuild$reg($lenAndDelayStr)($outStr) $accumulatorsStr $producersStr"
       case LetStm(bufSize, x, in, out) =>
         val bufSizeStr = display(
           bufSize,
@@ -731,7 +736,12 @@ object ExprPrinter {
         } else {
           "{}"
         }
-        s"sbuild($lenAndDelayStr)($outStr) $accumulatorsStr $producersStr"
+        val reg = stm.registerAnnotation match {
+          case Some(true)  => "#"
+          case Some(false) => "!"
+          case None        => ""
+        }
+        s"sbuild$reg($lenAndDelayStr)($outStr) $accumulatorsStr $producersStr"
       case StmData(s) =>
         displayFunCallOneLine("sdata", Seq(s))
       case LetStm(bufSize, x, in, out) =>

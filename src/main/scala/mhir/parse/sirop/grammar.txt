@@ -91,7 +91,8 @@ expr200         ::= "!" expr200
                   | "!" | "~"
                   | expr100
 expr100         ::= "vbuild" "(" expr ")" "{" function "}" expr100'
-                  | "sbuild" "(" expr [ "@" expr ] ")"
+                  | "sbuild" ( "!" | "#" | "" )
+                             "(" expr [ "@" expr ] ")"
                              "(" expr "," expr [ "," expr ] ")"
                              "{" accumulators "}"
                              "{" producers "}"

@@ -111,6 +111,8 @@ object Lexer {
           case _ =>
             lex(tail, tokens :+ BangToken(p), p.moveRightBy(1))
         }
+      case '#' =>
+        lex(tail, tokens :+ HashToken(p), p.moveRightBy(1))
       case '|' =>
         tail.headOption match {
           case Some('|') =>

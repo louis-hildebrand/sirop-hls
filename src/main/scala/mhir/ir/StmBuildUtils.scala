@@ -292,5 +292,9 @@ trait StmBuildUtils {
     def sinkAnnotation: Option[Expr] = {
       this.stm.annotations.collectFirst({ case SinkAnnotation(sink) => sink })
     }
+
+    def registerAnnotation: Option[Boolean] = {
+      this.stm.annotations.collectFirst({ case RegisterAnnotation(b) => b })
+    }
   }
 }
