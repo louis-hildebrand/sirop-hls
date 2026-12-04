@@ -1,0 +1,14 @@
+> __handshake = false
+> __show_prefix = true
+>
+> s = [0:u8, 1:u8, 2:u8, 3:u8]s
+>
+> // latency: 0 cycles
+> s
+[0:u8, 1:u8, 2:u8, 3:u8]s
+> // latency: 1 cycle
+> s.StmMap(x => x + 5)
+[undefined:u8]s ++ [5:u8, 6:u8, 7:u8, 8:u8]s
+> // latency: 2 cycles
+> s.StmMap(x => x + 5).StmMap(x => 3 * x, 42:u8 /*register initial value*/)
+[42:u8, undefined:u8]s ++ [15:u8, 18:u8, 21:u8, 24:u8]s

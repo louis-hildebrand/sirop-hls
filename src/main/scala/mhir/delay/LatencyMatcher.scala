@@ -185,7 +185,12 @@ class EnabledLatencyMatcher(
                           deltaDelay,
                           head,
                           shiftRegName = "latmatch_delay"
-                        )().tchk().lower
+                        )()
+                          .tchk()
+                          .lower
+                          .asInstanceOf[StmBuild]
+                          .annotateWithName("_StmDelay")
+                          .annotate(RegisterAnnotation(false))
                       )
                     case uses =>
                       assert(!this.handshake)
@@ -210,6 +215,8 @@ class EnabledLatencyMatcher(
                           .asInstanceOf[StmBuild]
                           .fuseWithUnique()
                           .fuseWithUnique()
+                          .annotateWithName("_StmDelay")
+                          .annotate(RegisterAnnotation(false))
                       )
                   }
                 }

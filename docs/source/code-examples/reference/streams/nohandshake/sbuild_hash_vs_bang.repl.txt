@@ -1,0 +1,14 @@
+> __handshake = false
+> __show_prefix = true
+>
+> // Counter with an output register
+> sbuild#(4 @ 0)(42:u8, a, true) { (a: u8 @ 1) = { init: 0, next: a + 1 } } {}
+[42:u8, 0:u8, 1:u8, 2:u8]s
+> sbuild#(4 @ 1)(42:u8, a, true) { (a: u8 @ 1) = { init: 0, next: a + 1 } } {}
+[42:u8]s ++ [0:u8, 1:u8, 2:u8, 3:u8]s
+>
+> // Counter with no output register
+> sbuild!(4 @ 0)(42:u8 /*unused*/, a, true) { (a: u8 @ 1) = { init: 0, next: a + 1 } } {}
+[0:u8, 1:u8, 2:u8, 3:u8]s
+> sbuild!(4 @ 1)(42:u8 /*unused*/, a, true) { (a: u8 @ 1) = { init: 0, next: a + 1 } } {}
+[0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s

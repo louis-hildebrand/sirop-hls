@@ -1,6 +1,6 @@
 (s : Stm[(i18, bool), 24]) =>
   (weights : Stm[Vec[i18, 4], 24]) =>
-    sbuild(21:u35 @ 6:i53)(
+    sbuild#(21:u35 @ 6:i53)(
       (undefined:i18, false),
       (
         truncate18(
