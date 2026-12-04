@@ -7,6 +7,8 @@ import mhir.ir._
   *
   * @param data
   *   an expression for this node's output.
+  * @param outReg
+  *   whether to use a register for the output data.
   * @param nextByAccumulator
   *   for each data accumulator, an expression for the next value.
   * @param typ
@@ -15,6 +17,7 @@ import mhir.ir._
 private[nohandshake] case class StmNodeHardware(
     id: StmNodeId,
     data: Expr,
+    outReg: Boolean,
     inputs: Map[Param, StmNodeId],
     nextByAccumulator: Map[Param, Expr],
     absoluteDelayToFirst: Int,

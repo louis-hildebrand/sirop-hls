@@ -174,15 +174,22 @@ object StreamFuser {
                   y -> (stm, (consumerCanStep && ready).tchk(), newDelay)
                 })
 
-          /** TODO: combine annotations like [[NoInputsAfterLastOut]] too? It
-            * seems like it would require some care. It probably isn't necessary
-            * anyway, since those annotations are meant for the lowering pass.
-            */
-          val newAnnotations = (
-            combineSinks(producer.sinkAnnotation, consumer.sinkAnnotation)
-              .toSet[StmBuildAnnotation]
-              + combineNames(producer.nameAnnotation, consumer.nameAnnotation)
-          )
+          val newAnnotations = consumer.annotations
+            .flatMap({
+              case ra: RegisterAnnotation => Some(ra)
+              // Handled below
+              case _: NameAnnotation | _: SinkAnnotation => None
+              // TODO: Combine these too?
+              //       It seems like it might require some care.
+              //       It probably isn't necessary anyway, since these are meant
+              //       for the lowering pass.
+              case NoInputsAfterLastOut | NoOutputsAfterLastIn |
+                  SelfControlledOutputs =>
+                None
+            })
+            .++(combineSinks(producer.sinkAnnotation, consumer.sinkAnnotation))
+            .+(combineNames(producer.nameAnnotation, consumer.nameAnnotation))
+            .toSet[StmBuildAnnotation]
           StmBuild(
             consumer.n,
             updateDelay(consumer.delay),

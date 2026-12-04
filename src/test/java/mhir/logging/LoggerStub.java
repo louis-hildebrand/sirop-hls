@@ -3,6 +3,7 @@ package mhir.logging;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.event.Level;
+import org.slf4j.helpers.MessageFormatter;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -87,8 +88,8 @@ public class LoggerStub implements Logger {
     }
 
     @Override
-    public void trace(Marker marker, String format, Object... argArray) {
-        LogEntry msg = new LogEntry(Level.TRACE, String.format(format, argArray), marker, null);
+    public void trace(Marker marker, String format, Object... arguments) {
+        LogEntry msg = new LogEntry(Level.TRACE, MessageFormatter.arrayFormat(format, arguments).getMessage(), marker, null);
         this.entries.add(msg);
     }
 
@@ -150,7 +151,7 @@ public class LoggerStub implements Logger {
 
     @Override
     public void debug(Marker marker, String format, Object... arguments) {
-        LogEntry entry = new LogEntry(Level.DEBUG, String.format(format, arguments), marker, null);
+        LogEntry entry = new LogEntry(Level.DEBUG, MessageFormatter.arrayFormat(format, arguments).getMessage(), marker, null);
         this.entries.add(entry);
     }
 
@@ -212,7 +213,7 @@ public class LoggerStub implements Logger {
 
     @Override
     public void info(Marker marker, String format, Object... arguments) {
-        LogEntry entry = new LogEntry(Level.INFO, String.format(format, arguments), marker, null);
+        LogEntry entry = new LogEntry(Level.INFO, MessageFormatter.arrayFormat(format, arguments).getMessage(), marker, null);
         this.entries.add(entry);
     }
 
@@ -274,7 +275,7 @@ public class LoggerStub implements Logger {
 
     @Override
     public void warn(Marker marker, String format, Object... arguments) {
-        LogEntry entry = new LogEntry(Level.WARN, String.format(format, arguments), marker, null);
+        LogEntry entry = new LogEntry(Level.WARN, MessageFormatter.arrayFormat(format, arguments).getMessage(), marker, null);
         this.entries.add(entry);
     }
 
@@ -336,7 +337,7 @@ public class LoggerStub implements Logger {
 
     @Override
     public void error(Marker marker, String format, Object... arguments) {
-        LogEntry entry = new LogEntry(Level.ERROR, String.format(format, arguments), marker, null);
+        LogEntry entry = new LogEntry(Level.ERROR, MessageFormatter.arrayFormat(format, arguments).getMessage(), marker, null);
         this.entries.add(entry);
     }
 

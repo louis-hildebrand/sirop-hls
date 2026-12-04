@@ -74,3 +74,4 @@ Learn More
     streams/delay-annotations.rst
     streams/flattening.rst
     streams/builtins.rst
+    streams/sbuild.rst

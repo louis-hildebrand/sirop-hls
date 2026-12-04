@@ -222,12 +222,18 @@ private[eval] object StmPipeline {
           + " The absolute latency must be non-negative."
       )
     }
+    val outReg = s.registerAnnotation.getOrElse({
+      throw new AssertionError(s"missing output register annotation for $name")
+    })
+    val initialData =
+      if (outReg) eval(s.initData) else Undefined(s.initData.typ)
     StmBuildNode(
       pipe = pipe,
-      data = eval(s.initData),
+      dataRegister = initialData,
       hw = StmNodeHardware(
         id = StmNodeId(Param("sbuild")().name),
         data = s.nextData,
+        outReg = outReg,
         inputs = inputs,
         nextByAccumulator = s.accumulators
           .map({ case (x, (_, next, _)) => x -> next }),

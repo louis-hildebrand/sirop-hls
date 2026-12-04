@@ -44,7 +44,7 @@ private[nohandshake] sealed trait NoHandshakeStmNode {
 private[nohandshake] case class StmBuildNode(
     pipe: StmPipeline,
     hw: StmNodeHardware,
-    data: Expr,
+    dataRegister: Expr,
     acc: Map[Param, Expr]
 ) extends mhir.eval.StmBuildNode
     with NoHandshakeStmNode {
@@ -63,16 +63,14 @@ private[nohandshake] case class StmBuildNode(
       StmBuildNode(
         pipe = newPipe,
         hw = this.hw,
-        data = Undefined(this.data.typ),
+        dataRegister = Undefined(this.dataRegister.typ),
         acc = this.acc
       )
     } else {
-      val accSubs = this.acc.toMap[Expr, Expr]
+      val currentAccSubs = this.acc.toMap[Expr, Expr]
       val stmData = this.hw.inputs.map({ case (x, id) =>
         x -> Some(this.pipe.nodes(id).data)
       })
-      val newData =
-        eval(this.hw.data.subPreserveType(accSubs), stmData = stmData)
       val newAccumulators = this.hw.nextByAccumulator.map({ case (x, next) =>
         this.hw.absoluteDelayByAccumulator.get(x) match {
           case Some(t) if this.pipe.time + 1 < t =>
@@ -80,15 +78,32 @@ private[nohandshake] case class StmBuildNode(
             // delay yet
             x -> this.acc(x)
           case _ =>
-            x -> eval(next.subPreserveType(accSubs), stmData = stmData)
+            x -> eval(next.subPreserveType(currentAccSubs), stmData = stmData)
         }
       })
+      val newDataRegister = if (this.hw.outReg) {
+        eval(this.hw.data.subPreserveType(currentAccSubs), stmData = stmData)
+      } else {
+        this.dataRegister
+      }
       StmBuildNode(
         pipe = newPipe,
         hw = this.hw,
-        data = newData,
+        dataRegister = newDataRegister,
         acc = newAccumulators
       )
+    }
+  }
+
+  override lazy val data: Expr = {
+    if (this.hw.outReg) {
+      this.dataRegister
+    } else {
+      val accSubs = this.acc.toMap[Expr, Expr]
+      val stmData = this.hw.inputs.map({ case (x, id) =>
+        x -> Some(this.pipe.nodes(id).data)
+      })
+      eval(this.hw.data.subPreserveType(accSubs), stmData = stmData)
     }
   }
 

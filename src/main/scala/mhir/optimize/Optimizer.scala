@@ -1,7 +1,12 @@
 package mhir.optimize
 
 import com.typesafe.scalalogging.Logger
-import mhir.delay.{Latency, LatencyAnalysis, LatencyMatcher}
+import mhir.delay.{
+  Latency,
+  LatencyAnalysis,
+  LatencyMatcher,
+  RegisterAnnotationInserter
+}
 import mhir.ir._
 import mhir.logging.time
 import mhir.optimize.cost.SimpleDelayCostModel
@@ -23,6 +28,7 @@ class Optimizer(
     letStmBufShrinker: LetStmBufferShrinker,
     binOpBalancer: BinOpTreeBalancingPass,
     unusedDataRemover: UnusedDataRemover,
+    registerAnnotationInserter: RegisterAnnotationInserter,
     headByParam: Map[Param, Expr],
     latencyByParam: Map[Param, Latency]
 ) {
@@ -77,32 +83,34 @@ class Optimizer(
       s3_2
     }
 
-    val (s5, delayUpdates) = {
-      val (s4_1, delayUpdates) = latencyMatcher.matchLatencies(
-        s4,
+    val s5 = registerAnnotationInserter.apply(s4)
+
+    val (s6, delayUpdates) = {
+      val (s5_1, delayUpdates) = latencyMatcher.matchLatencies(
+        s5,
         headByParam = headByParam,
         latencyByParam = latencyByParam
       )
       // In no_handshake mode, some new shift registers may have appeared and
       // it may be possible to merge these with existing ones
-      val s4_2 = simplifier.simplify(s4_1)
-      (s4_2, delayUpdates)
+      val s5_2 = simplifier.simplify(s5_1)
+      (s5_2, delayUpdates)
     }
 
-    val s6 = unusedDataRemover.removeUnusedData(s5)
+    val s7 = unusedDataRemover.removeUnusedData(s6)
 
-    val s7 = letStmBufShrinker.shrinkBuffers(s6)
+    val s8 = letStmBufShrinker.shrinkBuffers(s7)
 
     // I think the program is more readable like this.
     // I don't think a compiler flag is needed, since it shouldn't change the
     // generated hardware in any meaningful way.
-    val s8 = time("moving LetStm up", Level.DEBUG) {
-      LetStmMover.moveUp(s7)
+    val s9 = time("moving LetStm up", Level.DEBUG) {
+      LetStmMover.moveUp(s8)
     }
 
-    val s9 = binOpBalancer.balance(s8)
+    val s10 = binOpBalancer.balance(s9)
 
-    val delayCost = delay.rawCost(s9)
+    val delayCost = delay.rawCost(s10)
     val delayCostPercent =
       100 * (delayCost / delay.MaxCost.toDouble)
     logger.debug(
@@ -115,7 +123,7 @@ class Optimizer(
       )
     }
 
-    (s9, delayUpdates)
+    (s10, delayUpdates)
   }
 }
 
@@ -182,6 +190,8 @@ object Optimizer {
         options.maxLetStmBufSize.map(mbs => new ManualLetStmBufferShrinker(mbs))
       new CombinedLetStmBufferShrinker(Seq(staticPass, manualPass).flatten)
     }
+    val registerAnnotationInserter =
+      RegisterAnnotationInserter(handshake = handshake)
     new Optimizer(
       loggingSimplifier,
       letStmSimplifier,
@@ -193,6 +203,7 @@ object Optimizer {
       letStmBufShrinker,
       binOpBalancerWithLogging,
       unusedDataRemover,
+      registerAnnotationInserter,
       headByParam = headByParam,
       latencyByParam = latencyByParam
     )

@@ -20,8 +20,9 @@ import mhir.sugar.{
   ExprLowering,
   ParamLowering,
   SafeSum,
-  StmDelay,
-  StmLiteralUtilsImplicit
+  StmLiteralUtilsImplicit,
+  VecCst,
+  VecShiftLeft
 }
 import mhir.typecheck.{TypeCheck, TypeCheckProgram, TypeChecker}
 import org.slf4j.event.Level
@@ -374,7 +375,7 @@ object Compiler {
       optFlags: OptimizerOptions
   ): Program = {
     val latencyAnalysis = new LatencyAnalysis(handshake = prog.handshake)
-    val transform = if (prog.handshake) { (e: Expr, _: Option[Long], _: Expr) =>
+    val transform = if (prog.handshake) { (e: Expr) =>
       PartialEvalPass.partialEval(e)()
     } else {
       // Unused data removal doesn't really matter in this case, since we're
@@ -391,13 +392,15 @@ object Compiler {
         assumeThroughputsMatch = false,
         latencyByParam = Map()
       )
-      (e: Expr, delay: Option[Long], head: Expr) => {
-        val e0 = delay.map(delayStream(e, _, head)).getOrElse(e)
+      val registerAnnotationInserter =
+        RegisterAnnotationInserter(handshake = prog.handshake)
+      (e0: Expr) => {
         val e1 = PartialEvalPass.partialEval(e0)()
+        val e2 = registerAnnotationInserter.apply(e1)
         // Need to run latency matching and shrink all the letstm buffers
         // to avoid errors and warnings during evaluation
-        val (e2, delayUpdates) = latencyMatcher.matchLatencies(
-          e1,
+        val (e3, delayUpdates) = latencyMatcher.matchLatencies(
+          e2,
           headByParam = Map(),
           latencyByParam = Map()
         )
@@ -405,27 +408,40 @@ object Compiler {
           delayUpdates.isEmpty,
           "there should be no delay updates, since no input streams were given"
         )
-        val e3 = letBufShrinker.shrinkBuffers(e2)
-        e3
+        val e4 = letBufShrinker.shrinkBuffers(e3)
+        e4
       }
     }
-    val newTests = prog.test.map({
-      case cd: ConstDecl => cd
-      case Assertion(inputs, expectedOutput, ignore, prefixCondition) =>
-        val delayToAddByInput =
-          getDelayToAddByInput(inputs, prog.accel.inputDelays, latencyAnalysis)
-        val newInputs = inputs.map({ case (x, e) =>
-          val delay = if (optFlags.matchLatencyInTests) {
-            delayToAddByInput.flatMap(_.get(x))
-          } else {
-            // Don't adjust the delays if the user specifically says not to
-            None
-          }
-          val head = prog.headByParam.getOrElse(x, Undefined(Missing))
-          x -> transform(e, delay, head)
-        })
-        Assertion(newInputs, expectedOutput, ignore, prefixCondition)
-    })
+    val newTests = prog.test
+      .map({
+        case cd: ConstDecl => cd
+        case Assertion(inputs, expectedOutput, ignore, prefixCondition) =>
+          val newInputs = inputs.mapValues(transform)
+          val newExpectedOutput = transform(expectedOutput)
+          Assertion(newInputs, newExpectedOutput, ignore, prefixCondition)
+      })
+      .map({
+        case cd: ConstDecl                                              => cd
+        case Assertion(inputs, expectedOutput, ignore, prefixCondition) =>
+          // IMPORTANT: Need to perform register annotation insertion before this,
+          // otherwise the relative latencies will get messed up again
+          val delayToAddByInput = getDelayToAddByInput(
+            inputs,
+            prog.accel.inputDelays,
+            latencyAnalysis
+          )
+          val newInputs = inputs.map({ case (x, e) =>
+            val delay = if (optFlags.matchLatencyInTests) {
+              delayToAddByInput.flatMap(_.get(x))
+            } else {
+              // Don't adjust the delays if the user specifically says not to
+              None
+            }
+            val head = prog.headByParam.getOrElse(x, Undefined(Missing))
+            x -> delay.map(delayStream(e, _, head)).getOrElse(e)
+          })
+          Assertion(newInputs, expectedOutput, ignore, prefixCondition)
+      })
     prog.copy(test = newTests)
   }
 
@@ -482,9 +498,10 @@ object Compiler {
     })
   }
 
-  /** Increase the latency of stream `e` by `delay + 1` clock cycles.
+  /** Increase the latency of stream `e` by `delay` clock cycles.
     */
   private def delayStream(e: Expr, delay: Long, head: Expr): Expr = {
+    require(delay >= 0)
     e match {
       // These special cases are not strictly necessary, but they
       // sometimes speed up the tests a lot compared to the general
@@ -493,17 +510,18 @@ object Compiler {
           if s.accumulators.isEmpty
             && s.producers.isEmpty
             && s.nextData == s.initData
-            && (head.isInstanceOf[Undefined] || head == s.initData) =>
+            && (head.isInstanceOf[Undefined] || head == s.initData)
+            && s.registerAnnotation.contains(false) =>
         // StmCst
         StmBuild(
           n = s.n,
-          delay = SafeSum(s.delay, C(delay + 1)())().tchk().lower,
+          delay = SafeSum(s.delay, C(delay)())().tchk().lower,
           initData = s.initData,
           nextData = s.nextData,
           valid = s.valid,
           accumulators = s.accumulators,
           producers = s.producers
-        )().tchk()
+        )(annotations = s.annotations).tchk()
       case s @ StmLiteral(physical, logical) =>
         val typecheckedHead = head match {
           case Undefined(Missing) =>
@@ -512,12 +530,40 @@ object Compiler {
           case head => head.tchk()
         }
         StmLiteral(
-          // Add delay+1 elements because that's what StmDelay (the default case) does
-          (1 to (delay.toInt + 1)).map(_ => typecheckedHead) ++ physical,
+          (0 until delay.toInt).map(_ => typecheckedHead) ++ physical,
           logical
         )(s.typ)
+      case e if delay == 0 =>
+        e
       case e =>
-        StmDelay(e, C(delay)(), head)().tchk().lower
+        // StmDelay
+        // The register annotation inserter will surely choose to omit the
+        // output register in this case
+        val TyStm(elemTyp, n) = e.typ
+        val p = Param("p")(TyStm(elemTyp, -1))
+        val buf = Param("delay_buf")(TyVec(elemTyp, C(delay)()))
+        val annotations = Set[StmBuildAnnotation](
+          NameAnnotation("_StmDelay"),
+          SinkAnnotation(buf),
+          RegisterAnnotation(false)
+        )
+        StmBuild(
+          n,
+          C(delay)(),
+          head,
+          VecAccess(buf, C(0)())(),
+          True,
+          Map[Param, (Expr, Expr, Expr)](
+            buf -> (
+              VecCst(C(delay)(), head)().tchk().lower,
+              VecShiftLeft(buf, StmData(p)())().tchk().lower,
+              Tuple()()
+            )
+          ),
+          Map[Param, (Expr, Expr, Expr)](
+            p -> (e, True, 0)
+          )
+        )(annotations = annotations).tchk()
     }
   }
 
