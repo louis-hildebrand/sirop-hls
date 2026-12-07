@@ -1,6 +1,7 @@
 package mhir.gen.vhdl
 
 import mhir.canonicalize._
+import mhir.delay.RegisterAnnotationInserter
 import mhir.gen.CodegenError
 import mhir.gen.vhdl.test.VhdlTestRunner
 import mhir.ir._
@@ -18,11 +19,15 @@ import org.scalatest.funsuite.AnyFunSuite
   */
 class VhdlGeneratorErrorTests extends AnyFunSuite {
 
+  private def prepare(e: Expr, handshake: Boolean = true): Expr = {
+    RegisterAnnotationInserter(handshake = handshake).apply(e.tchk().lower)
+  }
+
   test("s => StmConcat(s, s)") {
     val n = 5
     val s = Param("s", -1)(TyStm(U8, n))
     val concat = StmConcat(s, s).tchk().lower
-    val f = Function(s, concat)().tchk().asInstanceOf[Function]
+    val f = this.prepare(Function(s, concat)())
     val exc = intercept[IllegalArgumentException](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR)
     )
@@ -33,7 +38,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val n = 5
     val s = Param("s", -1)(TyStm(U8, n))
     val zip = StmZip(StmTake(s, 2)(), StmDrop(s, n - 2)())().tchk().lower
-    val f = Function(s, zip)().tchk().asInstanceOf[Function]
+    val f = this.prepare(Function(s, zip)())
     val exc = intercept[IllegalArgumentException](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR)
     )
@@ -45,7 +50,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val s = Param("my_input", -1)(TyStm(U8, n))
     val s0 = Param("s0")(TyStm(U8, n))
     val zip = StmZip(s0, s)().tchk().lower
-    val f = Function(s, LetStm(1, s0, s, zip)())().tchk().asInstanceOf[Function]
+    val f = this.prepare(Function(s, LetStm(1, s0, s, zip)())())
     val exc = intercept[IllegalArgumentException](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR)
     )
@@ -56,10 +61,12 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
 
   test("LetStm:NonzeroBufferWithoutHandshaking") {
     val s = Param("s")(TyStm(U8, 10))
-    val f = Function(
-      s,
-      LetStm(3, s, s, SimpleZip(s, SimpleMap(s, x => x + C(5)(U8))))()
-    )().tchk().lower
+    val f = this.prepare(
+      Function(
+        s,
+        LetStm(3, s, s, SimpleZip(s, SimpleMap(s, x => x + C(5)(U8))))()
+      )()
+    )
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
@@ -72,7 +79,8 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
   }
 
   test("ReservedWordInEntityName:Map") {
-    val f = TyStm(U8, 64) ::+ (s => SimpleMap(s, x => x + C(5)(U8)))
+    val f =
+      this.prepare(TyStm(U8, 64) ::+ (s => SimpleMap(s, x => x + C(5)(U8))))
     val options = VhdlGeneratorOptions(topName = "map")
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
@@ -85,7 +93,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
   }
 
   test("ReservedWordInEntityName:Buffer") {
-    val f = TyStm(U8, 64) ::+ (s => SimpleNop(s))
+    val f = this.prepare(TyStm(U8, 64) ::+ (s => SimpleNop(s)))
     val options = VhdlGeneratorOptions(topName = "buffer")
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
@@ -99,7 +107,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
 
   test("ReservedWordInInputStreamName:Begin") {
     val x = Param("begin", -1)(TyStm(I16, 100))
-    val f = Function(x, SimpleMap(x, x => x * C(3)(I16)))().tchk().lower
+    val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
@@ -113,7 +121,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
 
   test("ReservedWordInInputStreamName:Body") {
     val x = Param("body", -1)(TyStm(I16, 100))
-    val f = Function(x, SimpleMap(x, x => x * C(3)(I16)))().tchk().lower
+    val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
@@ -127,7 +135,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
 
   test("ReservedWordInOutputStreamName:Out") {
     val x = Param("s", -1)(TyStm(I16, 100))
-    val f = Function(x, SimpleMap(x, x => x * C(3)(I16)))().tchk().lower
+    val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false, outName = Some("out"))
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
@@ -141,7 +149,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
 
   test("ReservedWordInOutputStreamName:Next") {
     val x = Param("s", -1)(TyStm(I16, 100))
-    val f = Function(x, SimpleMap(x, x => x * C(3)(I16)))().tchk().lower
+    val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options =
       VhdlGeneratorOptions(handshake = false, outName = Some("next"))
     val exc = intercept[CodegenError](
@@ -156,7 +164,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
 
   test("NameClash:InputStreamCalledData") {
     val x = Param("data", -1)(TyStm(I16, 100))
-    val f = Function(x, SimpleMap(x, x => x * C(3)(I16)))().tchk().lower
+    val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
       VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)

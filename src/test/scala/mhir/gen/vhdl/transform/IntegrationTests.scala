@@ -2,6 +2,7 @@ package mhir.gen.vhdl
 package transform
 
 import mhir.canonicalize._
+import mhir.delay.RegisterAnnotationInserter
 import mhir.gen.vhdl.ir.{FlattenPipeline, StmBuildNode, VecWriteAccumulator}
 import mhir.ir._
 import mhir.sugar.{ExprLowering, StmRepeat}
@@ -10,11 +11,15 @@ import org.scalatest.funsuite.AnyFunSuite
 
 class IntegrationTests extends AnyFunSuite {
 
+  private def prepare(e: Expr, handshake: Boolean = true): Expr = {
+    RegisterAnnotationInserter(handshake = handshake).apply(e.tchk().lower)
+  }
+
   test("StmRepeatUsesVecWriteAccumulator") {
     val options = VhdlGeneratorOptions()
     val original = {
       val p = Param("p")(TyStm(U8, 8))
-      val f = Function(p, StmRepeat(p, C(3)())())().tchk().lower
+      val f = this.prepare(Function(p, StmRepeat(p, C(3)())())())
       FlattenPipeline(f, options)
     }
     val transformed = ApplyTransformations(original, options)
