@@ -1,7 +1,7 @@
 package mhir.gen.verilog
 
 import mhir.debug.indent
-import mhir.gen.Binary
+import mhir.gen.vhdl.test.Binary
 import mhir.ir._
 import os.Path
 

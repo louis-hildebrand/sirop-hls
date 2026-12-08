@@ -91,7 +91,7 @@ case class DirectTestOutput(
     {
       val statements = this.data.zipWithIndex
         .map({ case (x, i) =>
-          val xVhdl = VhdlGenerator.valueToStdLogicVector(x)
+          val xVhdl = ValueToStdLogicVector(x)
           s"result($i) := $xVhdl;"
         })
         .mkString("\n")
@@ -106,7 +106,7 @@ case class DirectTestOutput(
       // TODO: Add a special case for when we're never ignoring anything?
       val statements = this.ignore.zipWithIndex
         .map({ case (x, i) =>
-          val xVhdl = VhdlGenerator.valueToStdLogicVector(x)
+          val xVhdl = ValueToStdLogicVector(x)
           s"result($i) := $xVhdl;"
         })
         .mkString("\n")

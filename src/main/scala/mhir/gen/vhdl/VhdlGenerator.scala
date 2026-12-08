@@ -1,11 +1,10 @@
 package mhir.gen.vhdl
 
 import com.typesafe.scalalogging.Logger
-import mhir.canonicalize._
 import mhir.gen.vhdl.ir.{FlatPipeline, FlattenPipeline}
 import mhir.ir._
 import mhir.logging.time
-import mhir.typecheck.{TypeCheck, TypeChecker}
+import mhir.typecheck.TypeChecker
 import org.slf4j.event.Level
 import os.Path
 
@@ -89,36 +88,6 @@ object VhdlGenerator {
           }
         }
       case e => e.children.foreach(checkNoAccumulatorDelays)
-    }
-  }
-
-  // TODO: Isn't this logic duplicated?
-  def valueToStdLogicVector(v: Expr): String = {
-    mhir.eval.eval(v).tchk() match {
-      case Undefined(typ) =>
-        val IntCst(w) = typ.bitwidth
-        (0 until w.toInt).map(_ => "X").mkString("\"", "", "\"")
-      case False => "\"0\""
-      case True  => "\"1\""
-      case c: IntCst =>
-        c.typ.asInstanceOf[TyAnyInt] match {
-          case TyUInt(w) => s"std_logic_vector(to_unsigned(${c.i}, $w))"
-          case TySInt(w) => s"std_logic_vector(to_signed(${c.i}, $w))"
-        }
-      case c: FixCst =>
-        valueToStdLogicVector(C(c.numer)(c.typ.t))
-      case Tuple(elems @ _*) =>
-        if (elems.isEmpty) {
-          "\"\""
-        } else {
-          elems.map(valueToStdLogicVector).map(x => s"($x)").mkString(" & ")
-        }
-      case vec: VecLiteral =>
-        valueToStdLogicVector(Tuple(vec.elems: _*)())
-      case _ =>
-        throw new IllegalArgumentException(
-          s"Cannot convert value $v to a std_logic_vector. Is it really a value?"
-        )
     }
   }
 }

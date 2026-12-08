@@ -94,7 +94,7 @@ case class DirectTestInput(f: Int => Option[Expr], elemTyp: Type, len: Int)
           case (None, i) =>
             s"result($i) := (others => 'X');"
           case (Some(x), i) =>
-            val xVhdl = VhdlGenerator.valueToStdLogicVector(x)
+            val xVhdl = ValueToStdLogicVector(x)
             s"result($i) := $xVhdl;"
         })
         .mkString("\n")
