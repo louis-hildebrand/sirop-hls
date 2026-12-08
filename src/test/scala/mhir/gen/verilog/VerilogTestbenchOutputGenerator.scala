@@ -2,7 +2,7 @@ package mhir.gen.verilog
 
 import mhir.canonicalize._
 import mhir.debug.indent
-import mhir.gen.Binary
+import mhir.gen.vhdl.test.Binary
 import mhir.ir._
 import mhir.typecheck.TypeCheck
 import os.Path

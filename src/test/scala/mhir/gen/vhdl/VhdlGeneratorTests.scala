@@ -575,7 +575,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
     assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
-  test("s => s |> StmMap") {
+  test("s => s |> StmMap(x => (x + 1) * x + 42)") {
     val n = 8
     val s = Param("s")(TyStm(U16, n))
     val map = SimpleMap(s, x => (x + 1) * x + 42).tchk().lower
@@ -789,7 +789,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
                 .map(VecLiteral(_: _*)())
             },
             (0 until latency).map(_ => AllOne(TyVec(U16, w))) ++
-              (0 until (w + n)).map(_ => AllZero(TyVec(U16, w)))
+              (0 until n).map(_ => AllZero(TyVec(U16, w)))
           )
         ),
         KeywordTestIO(
@@ -815,7 +815,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
                 .map(VecLiteral(_: _*)())
             },
             (0 until latency).map(_ => AllOne(TyVec(U16, w))) ++
-              (0 until (w + n)).map(_ => AllZero(TyVec(U16, w)))
+              (0 until n).map(_ => AllZero(TyVec(U16, w)))
           )
         )
       )
