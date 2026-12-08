@@ -76,7 +76,7 @@ sealed trait TestInput {
   * @param f
   *   a function which computes the element at the given index in the sequence.
   */
-// TODO! Use a Scala Stream instead of this bootleg version
+// TODO: Use a Scala Stream instead of this bootleg version
 case class DirectTestInput(f: Int => Option[Expr], elemTyp: Type, len: Int)
     extends TestInput {
   def elements: Iterator[Option[Expr]] = {
