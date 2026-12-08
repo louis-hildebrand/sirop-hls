@@ -46,17 +46,8 @@ object FlattenPipeline {
       unusedInputs = unusedInputs,
       sink = sink2
     )
-    val pipe2 = if (options.handshake) {
-      // TODO: isn't this just due to the VHDL testbench being needlessly
-      //       fragile in assuming there will always be a delay of at least 1
-      //       cycle? If I fix the testbench generator, maybe I can delete
-      //       this transformation.
-      ensureAtLeastOneBuffer(pipe1)
-    } else {
-      pipe1
-    }
-    val pipe3 = cleanUpSbuilds(pipe2)
-    pipe3
+    val pipe2 = cleanUpSbuilds(pipe1)
+    pipe2
   }
 
   private def validateExpr(e: Expr, options: VhdlGeneratorOptions): Unit = {
@@ -364,27 +355,6 @@ object FlattenPipeline {
         x -> i.substitute(subs)
       })
     )
-  }
-
-  private def ensureAtLeastOneBuffer(pipe: FlatPipeline): FlatPipeline = {
-    if (pipe.inputs.contains(pipe.sink)) {
-      val newSink = Param("s")(pipe.sink.typ)
-      val TyStm(elemTyp, _) = pipe.sink.typ
-      val data = Param("data")(elemTyp)
-      val nop = GenStmBuild(
-        data = data,
-        valid = True,
-        producers = ListMap(pipe.sink -> (pipe.sink, True)),
-        intermediates = ListMap(
-          data -> ExprAccumulator(None, StmDataIntermediate(pipe.sink))
-        )
-      )
-      val newNode =
-        StmBuildNode(s"sbuild_${pipe.sbuilds.length + 1}", newSink, nop)
-      pipe.copy(sbuilds = pipe.sbuilds :+ newNode, sink = newSink)
-    } else {
-      pipe
-    }
   }
 }
 
