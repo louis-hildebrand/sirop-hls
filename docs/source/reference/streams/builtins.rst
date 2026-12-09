@@ -277,6 +277,13 @@ Discarding Parts of a Stream
 
         .. literalinclude:: /code-examples/reference/streams/nohandshake/StmDrop_too_many.repl.txt
 
+        .. WARNING::
+            If ``k`` is negative, then some elements from the physical prefix of ``s`` will be moved to the logical part.
+            However, the compiler makes no effort to preserve the length of the physical prefix.
+            If you definitely need this behaviour, then consider disabling optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).
+
+        .. literalinclude:: /code-examples/reference/streams/nohandshake/StmDrop_negative.repl.txt
+
         .. seealso::
 
             :func:`StmTakeRight`, if it is easier to say how many elements to *keep* than to say how many to *discard*
@@ -345,10 +352,9 @@ Discarding Parts of a Stream
         .. WARNING::
             If ``k`` is greater than the total length of the stream including the physical prefix, it is an error.
 
-            If ``k`` is greater than the length of the logical part but less than or equal to the total length, you may be able to get away with it.
+            If ``k`` is greater than the length of the logical part but less than or equal to the total length, some elements from the physical prefix of ``s`` will be moved to the logical part.
             However, the compiler makes no effort to preserve the length of the physical prefix.
-            Ideally, avoid taking more than the length of the logical stream.
-            If you absolutely, positively, definitely need to, then disable optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).
+            If you absolutely need this behaviour, then consider disabling optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).
 
         .. literalinclude:: /code-examples/reference/streams/nohandshake/StmTakeRight_too_many.repl.txt
 

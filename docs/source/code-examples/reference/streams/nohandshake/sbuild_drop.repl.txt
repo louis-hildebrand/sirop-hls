@@ -1,0 +1,15 @@
+> __handshake = false
+> __show_prefix = true
+>
+> s = [1:u8, 2:u8]s ++ [9:u8, 8:u8, 7:u8]s
+>
+> // *Decreasing* the delay is OK, if you're absolutely sure the
+> // input stream cannot possibly arrive earlier than two cycles
+> // after reset
+> sbuild!(5 @ -2)(sdata(p), true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+[1:u8, 2:u8, 9:u8, 8:u8, 7:u8]s
+>
+> // *Decreasing* the delay by 3 cycles is NOT OK if the input
+> // stream has a latency less than 3 cycles
+> sbuild!(5 @ -3)(sdata(p), true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+EvalError: the absolute latency in sbuild is -1. The absolute latency must be non-negative.
