@@ -7,6 +7,10 @@ import mhir.canonicalize._
 import mhir.optimize.cost.SimpleDelayCostModel
 import mhir.sugar.{ExprLowering, SafeDiff, SafeSum}
 
+/** Register annotation insertion is the process for replacing each `sbuild`
+  * with either `sbuild#` (i.e., a component with an output register) or
+  * `sbuild!` (i.e., a component with no output register).
+  */
 class RegisterAnnotationInserter(
     handshake: Boolean,
     implicit val logger: Logger

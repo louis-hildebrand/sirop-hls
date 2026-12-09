@@ -52,6 +52,9 @@ class Optimizer(
 
     val s1 = simplifier.simplify(s0)
 
+    // NOTE: Since this runs before register annotation insertion, I don't think the fission pass
+    // needs to worry much about register annotations (i.e., sbuild! vs sbuild#).
+    // If I reorder the passes, that may change.
     val s2 = fissionPass.fission(s1)
 
     logger.debug(s"stream fusion: ${fusionPass.strategy}")
