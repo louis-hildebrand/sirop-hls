@@ -1,0 +1,17 @@
+> __handshake = false
+> __show_prefix = true
+>
+> s1 = [88:u8]s ++ [0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s
+> s2 = [99:u8]s ++ [5:u8, 6:u8, 7:u8, 8:u8, 9:u8]s
+>
+> sbuild#(5 @ 1)((sdata(p1), sdata(p2)), true) {} { (p1: Stm[u8,-1] @ 0+2) = { stm: s1, ready: true }, (p2: Stm[u8,-1] @ 0) = { stm: s2, ready: true } }
+[
+  undefined:(u8, u8),
+  (88:u8, 99:u8)
+]s ++ [
+  (88:u8, 5:u8),
+  (88:u8, 6:u8),
+  (0:u8, 7:u8),
+  (1:u8, 8:u8),
+  (2:u8, 9:u8)
+]s

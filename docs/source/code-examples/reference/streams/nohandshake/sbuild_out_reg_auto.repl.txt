@@ -11,5 +11,5 @@
 >
 > // Addition *does* have some combinational delay, so the compiler
 > // sticks with sbuild#(4 @ 1) ...
-> sbuild(4 @ 1)(sdata(p) + 5, true) {} { (p: Stm[u8, -1] @ 0) = { stm: s, ready: true } }
+> sbuild(4 @ 1)( sdata(p) + 5,         true ) {} { (p: Stm[u8, -1] @ 0) = { stm: s, ready: true } }
 [undefined:u8]s ++ [6:u8, 7:u8, 8:u8, 9:u8]s
