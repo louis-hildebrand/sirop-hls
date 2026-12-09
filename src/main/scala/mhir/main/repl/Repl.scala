@@ -1,6 +1,7 @@
 package mhir.main.repl
 
 import mhir.canonicalize._
+import mhir.delay.RegisterAnnotationInsertionStrategy.Auto
 import mhir.delay.{
   EnabledLatencyMatcher,
   LatencyAnalysis,
@@ -159,7 +160,7 @@ object Repl {
       //    about nonzero buffer sizes).
       val simplified = PartialEvalPass.partialEval(lowered)
       val registerAnnotationInserter =
-        RegisterAnnotationInserter(handshake = state.handshake)
+        RegisterAnnotationInserter(handshake = state.handshake, strategy = Auto)
       val withRegisterAnnotations =
         registerAnnotationInserter.apply(simplified)
       val latencyAnalysis = new LatencyAnalysis(handshake = state.handshake)

@@ -13,6 +13,7 @@ import mhir.sugar.{ExprLowering, SafeDiff, SafeSum}
   */
 class RegisterAnnotationInserter(
     handshake: Boolean,
+    strategy: RegisterAnnotationInsertionStrategy,
     implicit val logger: Logger
 ) {
 
@@ -21,8 +22,8 @@ class RegisterAnnotationInserter(
       case s: StmBuild =>
         val oldRegisterAnnotation = s.registerAnnotation
         val (newRegisterAnnotation, newOutDelay) =
-          (oldRegisterAnnotation, this.handshake) match {
-            case (Some(false), true) =>
+          (oldRegisterAnnotation, this.handshake, this.strategy) match {
+            case (Some(false), true, _) =>
               val name = s.nameAnnotation.getOrElse("sbuild!")
               logger.warn(
                 s"cannot omit output register in $name when the handshake protocol is enabled"
@@ -31,11 +32,13 @@ class RegisterAnnotationInserter(
                 SafeSum(delay, C(1)())().tchk().lower
               }
               (RegisterAnnotation(true), newDelayAnnotation)
-            case (Some(true) | None, true) =>
+            case (Some(true) | None, true, _) =>
               (RegisterAnnotation(true), s.delay)
-            case (Some(b), false) =>
+            case (Some(b), false, _) =>
               (RegisterAnnotation(b), s.delay)
-            case (None, false) =>
+            case (None, false, RegisterAnnotationInsertionStrategy.Always) =>
+              (RegisterAnnotation(true), s.delay)
+            case (None, false, RegisterAnnotationInsertionStrategy.Auto) =>
               val costModel =
                 SimpleDelayCostModel(1000 /*don't care*/, madd = false)
               if (canOmitRegister(s) && costModel.rawCost(s.nextData) == 0) {
@@ -103,8 +106,11 @@ class RegisterAnnotationInserter(
 
 object RegisterAnnotationInserter {
 
-  def apply(handshake: Boolean): RegisterAnnotationInserter = {
+  def apply(
+      handshake: Boolean,
+      strategy: RegisterAnnotationInsertionStrategy
+  ): RegisterAnnotationInserter = {
     val scalaLogger = Logger(classOf[RegisterAnnotationInserter].getName)
-    new RegisterAnnotationInserter(handshake, scalaLogger)
+    new RegisterAnnotationInserter(handshake, strategy, scalaLogger)
   }
 }

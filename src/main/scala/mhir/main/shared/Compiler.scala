@@ -393,8 +393,10 @@ object Compiler {
         assumeThroughputsMatch = false,
         latencyByParam = Map()
       )
-      val registerAnnotationInserter =
-        RegisterAnnotationInserter(handshake = prog.handshake)
+      val registerAnnotationInserter = RegisterAnnotationInserter(
+        handshake = prog.handshake,
+        strategy = optFlags.registerInsertionStrategy
+      )
       (e0: Expr) => {
         val e1 = PartialEvalPass.partialEval(e0)()
         val e2 = registerAnnotationInserter.apply(e1)

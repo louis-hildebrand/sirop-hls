@@ -193,8 +193,10 @@ object Optimizer {
         options.maxLetStmBufSize.map(mbs => new ManualLetStmBufferShrinker(mbs))
       new CombinedLetStmBufferShrinker(Seq(staticPass, manualPass).flatten)
     }
-    val registerAnnotationInserter =
-      RegisterAnnotationInserter(handshake = handshake)
+    val registerAnnotationInserter = RegisterAnnotationInserter(
+      handshake = handshake,
+      strategy = options.registerInsertionStrategy
+    )
     new Optimizer(
       loggingSimplifier,
       letStmSimplifier,

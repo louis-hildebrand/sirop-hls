@@ -1,7 +1,11 @@
 package mhir.gen.vhdl
 
 import mhir.canonicalize._
-import mhir.delay.RegisterAnnotationInserter
+import mhir.delay.RegisterAnnotationInsertionStrategy.Auto
+import mhir.delay.{
+  RegisterAnnotationInserter,
+  RegisterAnnotationInsertionStrategy
+}
 import mhir.gen.CodegenError
 import mhir.gen.vhdl.test.VhdlTestRunner
 import mhir.ir._
@@ -19,8 +23,13 @@ import org.scalatest.funsuite.AnyFunSuite
   */
 class VhdlGeneratorErrorTests extends AnyFunSuite {
 
-  private def prepare(e: Expr, handshake: Boolean = true): Expr = {
-    RegisterAnnotationInserter(handshake = handshake).apply(e.tchk().lower)
+  private def prepare(
+      e: Expr,
+      handshake: Boolean = true,
+      strategy: RegisterAnnotationInsertionStrategy = Auto
+  ): Expr = {
+    RegisterAnnotationInserter(handshake = handshake, strategy = strategy)
+      .apply(e.tchk().lower)
   }
 
   test("s => StmConcat(s, s)") {

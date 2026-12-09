@@ -2,6 +2,7 @@ package mhir.delay
 
 import com.typesafe.scalalogging.Logger
 import mhir.canonicalize._
+import mhir.delay.RegisterAnnotationInsertionStrategy.{Always, Auto}
 import mhir.ir._
 import mhir.logging.LoggerStub
 import mhir.sugar.{ExprLowering, SafeSum}
@@ -13,10 +14,13 @@ import scala.collection.JavaConverters._
 
 class RegisterAnnotationInserterTests extends AnyFunSuite {
 
-  private class Env(val handshake: Boolean) {
+  private class Env(
+      val handshake: Boolean,
+      strategy: RegisterAnnotationInsertionStrategy
+  ) {
     val loggerStub = new LoggerStub(getClass.getName)
     private val logger = Logger(loggerStub)
-    val pass = new RegisterAnnotationInserter(handshake, logger)
+    val pass = new RegisterAnnotationInserter(handshake, strategy, logger)
   }
 
   private val n = 8
@@ -33,7 +37,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("handshake:sbuild#") {
-    val env = new Env(handshake = true)
+    val env = new Env(handshake = true, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -68,7 +72,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("handshake:sbuild!") {
-    val env = new Env(handshake = true)
+    val env = new Env(handshake = true, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -109,7 +113,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("handshake:sbuild:zero-delay") {
-    val env = new Env(handshake = true)
+    val env = new Env(handshake = true, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -144,7 +148,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("handshake:sbuild:nonzero-delay") {
-    val env = new Env(handshake = true)
+    val env = new Env(handshake = true, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -179,7 +183,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("nohandshake:sbuild#") {
-    val env = new Env(handshake = false)
+    val env = new Env(handshake = false, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -214,7 +218,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("nohandshake:sbuild!") {
-    val env = new Env(handshake = false)
+    val env = new Env(handshake = false, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -248,8 +252,46 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
     assert(env.loggerStub.getEntries(Level.WARN).isEmpty)
   }
 
-  test("nohandshake:sbuild:zero-delay") {
-    val env = new Env(handshake = false)
+  test("nohandshake:sbuild:zero-delay:always") {
+    val env = new Env(handshake = false, Always)
+    val original = {
+      val a = Param("a")(U8)
+      val p = Param("p")(count.typ)
+      val annotations = Set[StmBuildAnnotation](
+        // NOTE: no RegisterAnnotation provided
+        NameAnnotation("StmFoo")
+      )
+      StmBuild(
+        n = this.n,
+        delay = C(1)(),
+        initData = Undefined(Missing),
+        nextData = Tuple(a, StmData(p)())(),
+        valid = True,
+        accumulators = Map(a -> (C(0)(U8), Sum(C(1)(U8), a)(), C(1)())),
+        producers = Map(p -> (count, True, C(0)()))
+      )(annotations = annotations).tchk().asInstanceOf[StmBuild]
+    }
+
+    val actual = env.pass.apply(original)
+
+    // Correct behaviour
+    val expectedVal = mhir.eval.eval(
+      original.annotate(RegisterAnnotation(true)),
+      handshake = env.handshake
+    )
+    val actualVal = mhir.eval.eval(actual, handshake = env.handshake)
+    assert(actualVal == expectedVal)
+
+    // Correct choice of annotation
+    val actualAnnotation = actual.asInstanceOf[StmBuild].registerAnnotation
+    assert(actualAnnotation.contains(true))
+
+    // No warnings
+    assert(env.loggerStub.getEntries(Level.WARN).isEmpty)
+  }
+
+  test("nohandshake:sbuild:zero-delay:auto") {
+    val env = new Env(handshake = false, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -287,7 +329,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("nohandshake:sbuild:zero-delay:invalid-latency-0") {
-    val env = new Env(handshake = false)
+    val env = new Env(handshake = false, Auto)
     val original = {
       val a = Param("a")(U8)
       val annotations = Set[StmBuildAnnotation](
@@ -322,7 +364,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("nohandshake:sbuild:zero-delay:invalid-latency-1") {
-    val env = new Env(handshake = false)
+    val env = new Env(handshake = false, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
@@ -358,7 +400,7 @@ class RegisterAnnotationInserterTests extends AnyFunSuite {
   }
 
   test("nohandshake:sbuild:nonzero-delay") {
-    val env = new Env(handshake = false)
+    val env = new Env(handshake = false, Auto)
     val original = {
       val a = Param("a")(U8)
       val p = Param("p")(count.typ)
