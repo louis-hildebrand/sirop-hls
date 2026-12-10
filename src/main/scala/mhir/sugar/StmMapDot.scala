@@ -262,9 +262,8 @@ case class StmMapDotCascaded(
             x -> (Undefined(x.typ), next, Tuple()())
           })
           .toMap
-        val (_, (_, lastStage, _)) = stages.last
-        val totDelay =
-          SafeSum(C(math.max(0, stages.length - 1))(), delay)().tchk().lower
+        val (lastStage, _) = stages.last
+        val totDelay = SafeSum(stages.length, delay)().tchk().lower
         // Extend the input streams so I don't get "attempt to read from an
         // empty stream" errors
         val s1Extended = Call(
@@ -292,7 +291,7 @@ case class StmMapDotCascaded(
               Undefined(int),
               lastStage,
               True,
-              pipe1 ++ pipe2 ++ stages.init.toMap,
+              pipe1 ++ pipe2 ++ stages.toMap,
               Map[Param, (Expr, Expr, Expr)](
                 p1 -> (s1Extended, True, C(0)()),
                 p2 -> (s2Extended, True, C(0)())

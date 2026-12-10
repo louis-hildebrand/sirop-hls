@@ -7,7 +7,7 @@ import mhir.gen.vhdl.ir._
 import mhir.ir._
 import mhir.logging.time
 import mhir.matchers.{TyVecs, VecAccesses, VecBuilds}
-import mhir.optimize.{InConsumer, PartialEvalPass => PE, StmOutputScheduler}
+import mhir.optimize.{StmOutputScheduler, PartialEvalPass => PE}
 import mhir.typecheck.TypeCheck
 import org.slf4j.event.Level
 
@@ -15,10 +15,8 @@ import org.slf4j.event.Level
   *
   * @note
   *   intermediate insertion should be run (or re-run) <i>after</i> this pass,
-  *   since (1) this pass may construct Sirop expressions that are not valid
-  *   VHDL expressions (see [[moveZeroDelayOpsAfterRegister]]) and (2) this pass
-  *   does not guarantee that all inputs of the DSP blocks are names, as
-  *   required in VHDL.
+  *   since this pass does not guarantee that all inputs of the DSP blocks are
+  *   names, as required in VHDL.
   */
 case class DspSelection(scheduler: StmOutputScheduler) {
 
@@ -26,77 +24,11 @@ case class DspSelection(scheduler: StmOutputScheduler) {
 
   def apply(s: GenStmBuild): GenStmBuild = {
     time("DSP selection", Level.DEBUG) {
-      val s1 = this.moveZeroDelayOpsAfterRegister(s)
-      val s2 = this.recognizeDspBlocks(s1)
-      // TODO: Remove unnecessary chainout ports?
-      val s3 = DspRegisterPacking.apply(s2)
-      s3
+      val s1 = this.recognizeDspBlocks(s)
+      // TODO: Remove unnecessary chainout ports? Maybe it doesn't matter
+      val s2 = DspRegisterPacking.apply(s1)
+      s2
     }
-  }
-
-  /** In cases where the `next` expression in an accumulator is wrapped in
-    * zero-delay computations (e.g., truncation, bitwise shifting), move those
-    * zero-delay computations <i>after</i> the accumulator.
-    *
-    * For example, suppose the `next` expression is a multiplication, but
-    * truncated and bitshifted and so on. This will hinder the passes that look
-    * for multiplications going straight into an accumulator. Instead, the
-    * accumulator should be the output of the multiplier and the truncating,
-    * bitshifting, etc. should happen whenever this accumulator is <i>used</i>.
-    */
-  private def moveZeroDelayOpsAfterRegister(s: GenStmBuild): GenStmBuild = {
-    s.intermediates
-      .collect({
-        // Don't bother doing this if it won't help with DSP selection.
-        // In particular, I'm only interested in accumulators such that
-        //  * there's no initial value (since I don't think it's possible to
-        //    provide an arbitrary initial value for the pipeline registers in
-        //    the DSPs)
-        //  * there is some kind of multiplication happening somewhere in the
-        //    'next' expression
-        case (x, ExprAccumulator(None, ExprIntermediate(next)))
-            if next.contains(classOf[Prod]) =>
-          x -> next
-        // TODO: This is pretty annoying. Can I get the ClassifyVecAccumulators pass to not do this?
-        case (
-              x,
-              ForGenerateIntermediate(
-                loopVars,
-                bounds,
-                VecShiftLeftAccumulator(1, None, incoming)
-              )
-            ) if incoming.contains(classOf[Prod]) =>
-          val next = VecBuilds(
-            bounds.map(_ + 1).:+(1).map(C(_)(U32)),
-            loopVars :+ Param("tmp")(U32),
-            incoming
-          ).tchk()
-          assert(next.typ == x.typ)
-          x -> next
-      })
-      .foldLeft(s)({ case (s, (x, next)) =>
-        this.scheduler.moveZeroDelayToConsumer(next) match {
-          case InConsumer(cData, pData) if pData.size == 1 =>
-            val (tmp, newNext) = pData.head
-            val newVar = x.freshCopy.rebuild(tmp.typ).asInstanceOf[Param]
-            val newAcc = ExprAccumulator(None, ExprIntermediate(newNext))
-            val subs = Map[Expr, Expr](
-              x -> cData.subPreserveType(tmp -> newVar)
-            )
-            val updatedS = GenStmBuild(
-              data = s.data.subPreserveType(subs),
-              valid = s.valid.subPreserveType(subs),
-              producers = s.producers.map({ case (x, (p, ready)) =>
-                x -> (p, ready.subPreserveType(subs))
-              }),
-              intermediates = (s.intermediates - x)
-                .map({ case (x, i) => x -> i.substitute(subs) })
-                .+(newVar -> newAcc)
-            )
-            updatedS
-          case _ => s
-        }
-      })
   }
 
   private def recognizeDspBlocks(s: GenStmBuild): GenStmBuild = {
