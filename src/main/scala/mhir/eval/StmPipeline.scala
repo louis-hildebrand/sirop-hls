@@ -56,12 +56,13 @@ object StmPipeline {
   def apply(
       e: Expr,
       inputs: Map[Param, Expr],
-      handshake: Boolean
+      handshake: Boolean,
+      requireRegisterAnnotation: Boolean
   ): StmPipeline = {
     if (handshake) {
       mhir.eval.handshake.StmPipeline(e, inputs)
     } else {
-      mhir.eval.nohandshake.StmPipeline(e, inputs)
+      mhir.eval.nohandshake.StmPipeline(e, inputs, requireRegisterAnnotation)
     }
   }
 }

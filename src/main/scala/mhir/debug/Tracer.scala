@@ -61,7 +61,14 @@ object Tracer {
 
     val pipe = {
       val (_, body) = TypeChecker.unwrapTopLevelFunction(s.tchk().lower)
-      StmPipeline(body, inputs = inputs, handshake = handshake)
+      StmPipeline(
+        body,
+        inputs = inputs,
+        handshake = handshake,
+        // I often call the tracer from the debugger, and it would be a huge hassle to have to
+        // invoke the RegisterAnnotationInserter each and every time
+        requireRegisterAnnotation = false
+      )
     }
     // Add a connection from the real sink to a dummy sink so the sequence
     // of outputs is easily visible (e.g., when converting to a DOT diagram)

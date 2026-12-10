@@ -6,9 +6,6 @@
 /// The actual REPL output will not be aligned so nicely.
 /// test_repl: remove_whitespace
 [
-  undefined:Vec[u8, 3],
-  undefined:Vec[u8, 3]
-]s ++ [
   [        1:u8, undefined:u8, undefined:u8]v,
   [        4:u8,         2:u8, undefined:u8]v,
   [        7:u8,         5:u8,         3:u8]v,

@@ -1,7 +1,13 @@
 package mhir.main.repl
 
 import mhir.canonicalize._
-import mhir.delay.{EnabledLatencyMatcher, LatencyAnalysis, LatencyConcrete}
+import mhir.delay.RegisterAnnotationInsertionStrategy.Auto
+import mhir.delay.{
+  EnabledLatencyMatcher,
+  LatencyAnalysis,
+  LatencyConcrete,
+  RegisterAnnotationInserter
+}
 import mhir.eval.EvalException
 import mhir.ir._
 import mhir.main.shared.Version
@@ -147,10 +153,16 @@ object Repl {
       // Certain transformations are needed when the handshake protocol is
       // disabled, namely
       //  * partial evaluation (to simplify the delay annotations),
-      //  * latency matching (otherwise the results will be wrong),
+      //  * register annotation insertion (otherwise the evaluator will
+      //    complain it's not clear whether to use an output register or not),
+      //  * latency matching (otherwise the results may be wrong),
       //  * and letstm buffer shrinking (otherwise the evaluator will complain
       //    about nonzero buffer sizes).
       val simplified = PartialEvalPass.partialEval(lowered)
+      val registerAnnotationInserter =
+        RegisterAnnotationInserter(handshake = state.handshake, strategy = Auto)
+      val withRegisterAnnotations =
+        registerAnnotationInserter.apply(simplified)
       val latencyAnalysis = new LatencyAnalysis(handshake = state.handshake)
       // Unused data removal doesn't really matter in this case, since we're
       // dealing with throwaway code in the REPL rather than the main program
@@ -173,8 +185,11 @@ object Repl {
             Some(x -> LatencyConcrete(physical.length))
           case _ => None
         })
-      val (afterLatencyMatching, delayUpdates) =
-        latencyMatcher.matchLatencies(simplified, headByParam, latencyByParam)
+      val (afterLatencyMatching, delayUpdates) = latencyMatcher.matchLatencies(
+        withRegisterAnnotations,
+        headByParam,
+        latencyByParam
+      )
       assert(
         delayUpdates.isEmpty,
         "there should be no delay updates, since every param was already assigned a concrete delay"

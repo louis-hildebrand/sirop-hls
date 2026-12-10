@@ -3,5 +3,5 @@
 [INFO ] schedule:
 [INFO ]   data_i @ 0
 [INFO ]   valid_i @ 0
-[INFO ]   output @ 3
+[INFO ]   output @ 1
 [INFO ] VHDL testbench passed!

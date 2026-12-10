@@ -1,0 +1,30 @@
+> __handshake = false
+> __show_prefix = true
+>
+> s = [100:u8]s ++ [1:u8, 2:u8, 3:u8]s
+>
+> // ===== sbuild! ==============================================
+> sbuild!(3 @ 0)(sdata(p) + 5, true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+[105:u8]s ++ [6:u8, 7:u8, 8:u8]s
+>
+> // ===== sbuild# ==============================================
+> sbuild#(3 @ 1)(sdata(p) + 5, true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+[undefined:u8, 105:u8]s ++ [6:u8, 7:u8, 8:u8]s
+>
+> // The register initial value is configurable
+> sbuild#(3 @ 1)(42:u8 /*init*/, sdata(p) + 5, true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+[42:u8, 105:u8]s ++ [6:u8, 7:u8, 8:u8]s
+>
+> // ===== sbuild ===============================================
+> // If you use sbuild, the compiler chooses sbuild! or sbuild#
+> // Use the delay annotation you would use if it was sbuild#;
+> // the compiler will automatically decrease the delay if
+> // it chooses sbuild! instead
+>
+> // In this case (addition), the compiler will choose sbuild#
+> sbuild(3 @ 1)(sdata(p) + 5, true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+[undefined:u8, 105:u8]s ++ [6:u8, 7:u8, 8:u8]s
+>
+> // Bitwise shift has zero delay, so the compiler will choose sbuild!
+> sbuild(3 @ 1)(sdata(p) << 1, true) {} { (p: Stm[u8,-1] @ 0) = { stm: s, ready: true } }
+[200:u8]s ++ [2:u8, 4:u8, 6:u8]s

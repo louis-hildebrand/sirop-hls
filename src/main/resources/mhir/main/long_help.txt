@@ -82,6 +82,8 @@ Optimization Flags:
   --opt:no-inline-letstm          skip inlining letstm
   --opt:no-fuse                   skip the greedy stream fusion pass
   --opt:no-fission                skip the stream fission pass
+  --opt:out-reg (auto|always)     when to translate sbuild to sbuild#, as
+                                  opposed to sbuild! (default: auto)
   --opt:no-latmatch               skip the latency matching pass
   --opt:no-latmatch-in-tests      do not adjust the latency of the test input
                                   streams to match the delay annotations
