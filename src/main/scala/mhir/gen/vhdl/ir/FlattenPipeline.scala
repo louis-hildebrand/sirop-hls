@@ -20,14 +20,13 @@ object FlattenPipeline {
     validateExpr(f, options)
     val (inputs, stm) = {
       val (inputs, stm1) = TypeChecker.unwrapTopLevelFunction(f)
-      val stm2 = makeDataRegisterExplicitInSbuild(stm1)
-      val stm3 = splitTuples(stm2)
-      val stm4 = if (options.absorbOutReg) {
-        absorbOutReg(stm3)
+      val stm2 = splitTuples(stm1)
+      val stm3 = if (options.absorbOutReg) {
+        absorbOutReg(stm2)
       } else {
-        stm3
+        stm2
       }
-      (inputs, stm4)
+      (inputs, stm3)
     }
     val unusedInputs = inputs.toSet.diff(stm.freeVars)
     val (sink1, nodes1) = makePipeline(stm)
@@ -107,7 +106,7 @@ object FlattenPipeline {
       case x: Param =>
         (x, Seq())
       case s: StmBuild =>
-        var newIntermediates = ListMap[Param, Accumulator]()
+        var newIntermediates = ListMap[Param, Intermediate]()
         var newProducers = ListMap[Param, (Param, Expr)]()
         var newNodes = Seq[PipelineNode]()
         for ((x, (stm, ready, _)) <- s.producers) {
@@ -115,18 +114,34 @@ object FlattenPipeline {
           newNodes ++= nodes
           newProducers += x -> (sink, ready)
         }
-        for ((x, (init, next, _)) <- s.accumulators) {
-          val acc = ExprAccumulator(
-            init match {
-              case _: Undefined => None
-              case init         => Some(ExprIntermediate(init))
-            },
-            ExprIntermediate(next)
-          )
+        for ((x, (initExpr, next, _)) <- s.accumulators) {
+          val init = initExpr match {
+            case _: Undefined => None
+            case init         => Some(ExprIntermediate(init))
+          }
+          val acc = ExprAccumulator(init, ExprIntermediate(next))
           newIntermediates += (x -> acc)
         }
+        assert(s.nextData.hasType, "next data expression should have a type")
+        val newData = Param("data")(s.nextData.typ)
+        s.registerAnnotation match {
+          case Some(true) =>
+            val init = s.initData match {
+              case _: Undefined => None
+              case init         => Some(ExprIntermediate(init))
+            }
+            val acc = ExprAccumulator(init, ExprIntermediate(s.nextData))
+            newIntermediates += (newData -> acc)
+          case Some(false) =>
+            newIntermediates += (newData -> ExprIntermediate(s.nextData))
+          case None =>
+            val name = s.nameAnnotation.getOrElse("sbuild")
+            throw new IllegalArgumentException(
+              s"missing output register annotation for $name"
+            )
+        }
         val genSbuild = GenStmBuild(
-          data = s.nextData,
+          data = newData,
           valid = s.valid,
           producers = newProducers,
           intermediates = newIntermediates
@@ -251,31 +266,6 @@ object FlattenPipeline {
     */
   private def cleanUpSbuild(s: GenStmBuild): GenStmBuild = {
     renameLocalProducers(s)
-  }
-
-  private def makeDataRegisterExplicitInSbuild(e: Expr): Expr = {
-    e.map(makeDataRegisterExplicitInSbuild).tchk() match {
-      case s: StmBuild if s.registerAnnotation.isEmpty =>
-        val name = s.nameAnnotation.getOrElse("sbuild")
-        throw new IllegalArgumentException(
-          s"missing output register annotation for $name"
-        )
-      case s: StmBuild if s.registerAnnotation.contains(true) =>
-        assert(s.nextData.hasType, "next data expression should have a type")
-        val newData = Param("data")(s.nextData.typ)
-        val newAccumulator =
-          newData -> (s.initData, s.nextData, Tuple()(TyTuple()))
-        StmBuild(
-          s.n,
-          s.delay,
-          Undefined(Missing),
-          newData,
-          s.valid,
-          s.accumulators + newAccumulator,
-          s.producers
-        )(annotations = s.annotations).tchk()
-      case e => e
-    }
   }
 
   private def splitTuples(e: Expr): Expr = {

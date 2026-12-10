@@ -373,6 +373,7 @@ private[vhdl] case class FlatPipeline(
     sbuilds: Seq[StmBuildNode],
     lets: Seq[LetStmNode],
     inputs: Set[Param],
+    // TODO! Delete this field?
     unusedInputs: Set[Param],
     sink: Param
 ) extends SingleOutputEntity {

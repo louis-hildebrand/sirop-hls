@@ -42,6 +42,7 @@ object VhdlGenerator {
     pipe
   }
 
+  // TODO! Delete this, since it's mostly covered by FlattenPipeline already?
   def validateExpr(e: Expr): Unit = {
     require(
       e.typ != Missing,
