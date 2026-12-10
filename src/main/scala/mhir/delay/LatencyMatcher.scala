@@ -11,8 +11,7 @@ import mhir.optimize.{
   UnusedDataAnalysis,
   UnusedDataRemover
 }
-import mhir.sugar.nohandshake.StmMap
-import mhir.sugar.{ExprLowering, StmDelay}
+import mhir.sugar.{ExprLowering, VecCst, VecShiftLeft}
 import mhir.typecheck._
 import org.slf4j.event.Level
 
@@ -177,48 +176,27 @@ class EnabledLatencyMatcher(
                   })
                   producersToFuseWith += x
                   val uses = UnusedDataAnalysis(x).findUnused(s0)
-                  uses match {
+                  val (transform, inverseTransform) = uses match {
                     case AllUsed =>
-                      PartialEvalPass.partialEval(
-                        StmDelay(
-                          p,
-                          deltaDelay,
-                          head,
-                          shiftRegName = "latmatch_delay"
-                        )()
-                          .tchk()
-                          .lower
-                          .asInstanceOf[StmBuild]
-                          .annotateWithName("_StmDelay")
-                          .annotate(RegisterAnnotation(false))
-                      )
+                      val identity = {
+                        val x = Param("x")(head.typ)
+                        Function(x, x)().tchk()
+                      }
+                      (identity, identity)
                     case uses =>
-                      assert(!this.handshake)
-                      assert(head.hasType)
                       val transform =
                         this.unusedDataRemover.makeFunction(uses, head.typ)
                       val inverseTransform = this.unusedDataRemover
                         .makeInverseFunction(uses, head.typ)
-                      PartialEvalPass.partialEval(
-                        StmMap(
-                          StmDelay(
-                            StmMap(p, transform, FunCall(transform, head)())(),
-                            deltaDelay,
-                            FunCall(transform, head)(),
-                            shiftRegName = "latmatch_delay"
-                          )(),
-                          inverseTransform,
-                          head
-                        )()
-                          .tchk()
-                          .lower
-                          .asInstanceOf[StmBuild]
-                          .fuseWithUnique()
-                          .fuseWithUnique()
-                          .annotateWithName("_StmDelay")
-                          .annotate(RegisterAnnotation(false))
-                      )
+                      (transform, inverseTransform)
                   }
+                  this.increaseLatencyNoHandshake(
+                    p,
+                    deltaDelay,
+                    head,
+                    transform,
+                    inverseTransform
+                  )
                 }
                 (newP, ready, delayExpr)
               case _ =>
@@ -228,7 +206,7 @@ class EnabledLatencyMatcher(
           .tchk()
           .asInstanceOf[StmBuild]
         val s2 = producersToFuseWith.foldLeft(s1)({ case (s, x) =>
-          s.fuseWith(x)
+          s.fuseWith(x, handshake = this.handshake)
         })
         // TODO: re-run shift register merging?
         PartialEvalPass.partialEval(s2)
@@ -302,6 +280,42 @@ class EnabledLatencyMatcher(
         )
       )().tchk()
     }
+  }
+
+  private def increaseLatencyNoHandshake(
+      s: Expr,
+      delay: Long,
+      head: Expr,
+      transform: Expr,
+      inverseTransform: Expr
+  ): Expr = {
+    require(delay > 0, s"cannot delay by $delay cycles")
+    val TyStm(elemTypA, n) = s.typ
+    val TyArrow(typA, typB) = transform.typ
+    assert(typA == elemTypA)
+    val p = Param("p")(TyStm(elemTypA, -1))
+    val buf = Param("latmatch_delay")(TyVec(typB, C(delay)()))
+    StmBuild(
+      n,
+      C(delay)(),
+      head,
+      inverseTransform(VecAccess(buf, C(0)())()),
+      True,
+      Map[Param, (Expr, Expr, Expr)](
+        buf -> (
+          VecCst(C(delay)(), transform(head))().tchk().lower,
+          VecShiftLeft(buf, transform(StmData(p)()))().tchk().lower,
+          Tuple()()
+        )
+      ),
+      Map[Param, (Expr, Expr, Expr)](
+        p -> (s, True, 0)
+      )
+    )()
+      .annotateWithName("_LatmatchDelay")
+      .annotate(SinkAnnotation(buf))
+      .annotate(RegisterAnnotation(false))
+      .tchk()
   }
 }
 

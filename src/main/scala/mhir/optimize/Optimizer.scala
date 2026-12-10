@@ -57,8 +57,12 @@ class Optimizer(
     // If I reorder the passes, that may change.
     val s2 = fissionPass.fission(s1)
 
+    // Run this before fusion so that the fusion pass can make informed decisions about whether
+    // to use sbuild! or sbuild#
+    val s3 = registerAnnotationInserter.apply(s2)
+
     logger.debug(s"stream fusion: ${fusionPass.strategy}")
-    val s3 = time("stream fusion", level = Level.DEBUG) {
+    val s4 = time("stream fusion", level = Level.DEBUG) {
       @tailrec
       def fix(s: Expr, i: Int): Expr = {
         logger.debug(s"stream fusion + letstm simplification: iteration $i")
@@ -77,16 +81,14 @@ class Optimizer(
           fix(simpl, i = i + 1)
         }
       }
-      fix(s2, i = 0)
+      fix(s3, i = 0)
     }
 
-    val s4 = {
-      val s3_1 = shiftRegisterShrinker.applyRecursively(s3)
-      val s3_2 = simplifier.simplify(s3_1)
-      s3_2
+    val s5 = {
+      val s4_1 = shiftRegisterShrinker.applyRecursively(s4)
+      val s4_2 = simplifier.simplify(s4_1)
+      s4_2
     }
-
-    val s5 = registerAnnotationInserter.apply(s4)
 
     val (s6, delayUpdates) = {
       val (s5_1, delayUpdates) = latencyMatcher.matchLatencies(

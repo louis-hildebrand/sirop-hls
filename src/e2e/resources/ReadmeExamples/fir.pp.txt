@@ -1,16 +1,15 @@
 (s : Stm[(i18, bool), 24]) =>
   (weights : Stm[Vec[i18, 4], 24]) =>
-    sbuild#(21:u35 @ 6:i53)(
+    sbuild!(21:u35 @ 6:i54)(
       (undefined:i18, false),
-      (
-        truncate18(
-          stage2 +` pad44(stage3_y_pipe[0:u0]) *` pad44(pipe3[0:u32])
-        ),
-        (latmatch_delay[0:u32] && latmatch_delay[1:u32])
-          && (latmatch_delay[2:u32] && latmatch_delay[3:u33])
-      ),
+      (truncate18(stage3), data),
       true
     ) {
+      (data: bool) = {
+        init: false,
+        next: (latmatch_delay[0:u32] && latmatch_delay[1:u32])
+          && (latmatch_delay[2:u32] && latmatch_delay[3:u33])
+      },
       (latmatch_delay: Vec[bool, 5]) = {
         init: vbuild(5:u3) { (i : u32) => false },
         next: vbuild(5:u3) { (i : u3) =>
@@ -66,6 +65,10 @@
           }
         }
       },
+      (stage3: i44) = {
+        init: undefined:i44,
+        next: stage2 +` pad44(stage3_y_pipe[0:u0]) *` pad44(pipe3[0:u32])
+      },
       (stage3_y_pipe: Vec[i18, 2]) = {
         init: undefined:Vec[i18, 2],
         next: vbuild(2:u32) { (i : u32) =>
@@ -77,7 +80,7 @@
         }
       }
     } {
-      (p_1: Stm[Vec[i18, 4], -1] @ 0:i52) = {
+      (p_1: Stm[Vec[i18, 4], -1] @ 0:i53) = {
         stm: weights,
         ready: true
       },

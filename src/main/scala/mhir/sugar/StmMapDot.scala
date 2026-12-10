@@ -269,12 +269,12 @@ case class StmMapDotCascaded(
         val s1Extended = Call(
           Param("StmExtendBy", -1)(Missing),
           Seq(),
-          Seq(s1, delay)
+          Seq(s1, SafeSum(delay, C(1)())())
         ).tchk()
         val s2Extended = Call(
           Param("StmExtendBy", -1)(Missing),
           Seq(),
-          Seq(s2, delay)
+          Seq(s2, SafeSum(delay, C(1)())())
         ).tchk()
         // Instruct the optimizer not to delete these shift registers
         val sink = Tuple(
@@ -567,12 +567,12 @@ case class StmMapDotCascaded2(
         val s1Extended = Call(
           Param("StmExtendBy", -1)(Missing),
           Seq(),
-          Seq(s1, delay)
+          Seq(s1, SafeSum(delay, C(1)())())
         ).tchk()
         val s2Extended = Call(
           Param("StmExtendBy", -1)(Missing),
           Seq(),
-          Seq(s2, delay)
+          Seq(s2, SafeSum(delay, C(1)())())
         ).tchk()
         // Instruct the optimizer not to delete these shift registers
         val sink = Tuple(

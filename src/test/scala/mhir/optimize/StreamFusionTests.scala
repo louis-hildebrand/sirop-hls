@@ -40,7 +40,7 @@ class StreamFusionTests extends AnyFunSuite {
         s -> (counter, True, Tuple()())
       )
     )().tchk().lower.asInstanceOf[StmBuild]
-    val fused = original.fuseWith(s)
+    val fused = original.fuseWith(s, handshake = true)
 
     // Correct behaviour
     val expectedElems = StmLiteral.ints(5, 6, 7)
@@ -109,7 +109,7 @@ class StreamFusionTests extends AnyFunSuite {
     val i2 = Param("i")(U8)
 
     // 1) After fusion with x1
-    val actual1 = lpe(s.fuseWith(x1))
+    val actual1 = lpe(s.fuseWith(x1, handshake = true))
     // 1a) Correct behaviour
     assert(mhir.eval.eval(actual1) == mhir.eval.eval(s))
     // 1b) Successful fusion
@@ -131,7 +131,7 @@ class StreamFusionTests extends AnyFunSuite {
     assert(actual1 alphaEquals ideal1)
 
     // 2) After fusion with x2
-    val actual2 = lpe(s.fuseWith(x2)).tchk()
+    val actual2 = lpe(s.fuseWith(x2, handshake = true)).tchk()
     // 2a) Correct behaviour
     assert(mhir.eval.eval(actual2) == mhir.eval.eval(s))
     // 2b) Successful fusion
@@ -153,7 +153,8 @@ class StreamFusionTests extends AnyFunSuite {
     assert(actual2 alphaEquals ideal2)
 
     // 3) After two fusions
-    val actual3 = lpe(s.fuseWith(x1).fuseWith(x2))
+    val actual3 =
+      lpe(s.fuseWith(x1, handshake = true).fuseWith(x2, handshake = true))
     // 3a) Correct behaviour
     assert(mhir.eval.eval(actual2) == mhir.eval.eval(s))
     // 3b) Successful fusion
@@ -224,7 +225,7 @@ class StreamFusionTests extends AnyFunSuite {
     )().tchk().lower.asInstanceOf[StmBuild]
 
     // 1) After fusion with x1
-    val actual1 = lpe(s.fuseWith(x1)).asInstanceOf[StmBuild]
+    val actual1 = lpe(s.fuseWith(x1, handshake = true)).asInstanceOf[StmBuild]
     // 1a) Correct behaviour
     assert(mhir.eval.eval(actual1) == mhir.eval.eval(s))
     // 1b) Successful fusion
@@ -232,7 +233,7 @@ class StreamFusionTests extends AnyFunSuite {
     assert(!actual1.producers.exists({ case (_, (z, _, _)) => z == c1 }))
 
     // 2) After fusion with x2
-    val actual2 = lpe(s.fuseWith(x2)).asInstanceOf[StmBuild]
+    val actual2 = lpe(s.fuseWith(x2, handshake = true)).asInstanceOf[StmBuild]
     // 2a) Correct behaviour
     assert(mhir.eval.eval(actual2) == mhir.eval.eval(s))
     // 2b) Successful fusion
@@ -240,7 +241,9 @@ class StreamFusionTests extends AnyFunSuite {
     assert(!actual2.producers.exists({ case (_, (z, _, _)) => z == c2 }))
 
     // 3) After two fusions
-    val actual3 = lpe(s.fuseWith(x1).fuseWith(x2)).asInstanceOf[StmBuild]
+    val actual3 = lpe(
+      s.fuseWith(x1, handshake = true).fuseWith(x2, handshake = true)
+    ).asInstanceOf[StmBuild]
     // 3a) Correct behaviour
     assert(mhir.eval.eval(actual2) == mhir.eval.eval(s))
     // 3b) Successful fusion
@@ -362,7 +365,7 @@ class StreamFusionTests extends AnyFunSuite {
     // Fuse with p1
     {
       val p1 = Param("p1", -1)(TyStm((U8, U8), 4))
-      val fused = original.fuseWith(p1)
+      val fused = original.fuseWith(p1, handshake = true)
       // (Correct behaviour)
       val actual =
         mhir.eval.eval(fused, inputs = Map(in1 -> in1Val, in2 -> in2Val))
@@ -377,7 +380,7 @@ class StreamFusionTests extends AnyFunSuite {
     // Fuse with p2
     {
       val p2 = Param("p2", -1)(TyStm((U8, U8), 4))
-      val fused = original.fuseWith(p2)
+      val fused = original.fuseWith(p2, handshake = true)
       // (Correct behaviour)
       val actual =
         mhir.eval.eval(fused, inputs = Map(in1 -> in1Val, in2 -> in2Val))
@@ -478,7 +481,7 @@ class StreamFusionTests extends AnyFunSuite {
     // Fuse with p1
     {
       val p1 = Param("p1", -1)(TyStm((U8, U8), 4))
-      val fused = original.fuseWith(p1)
+      val fused = original.fuseWith(p1, handshake = true)
       // (Correct behaviour)
       val actual =
         mhir.eval.eval(fused, inputs = Map(in1 -> in1Val, in2 -> in2Val))
@@ -493,7 +496,7 @@ class StreamFusionTests extends AnyFunSuite {
     // Fuse with p2
     {
       val p2 = Param("p2", -1)(TyStm((U8, U8), 4))
-      val fused = original.fuseWith(p2)
+      val fused = original.fuseWith(p2, handshake = true)
       // (Correct behaviour)
       val actual =
         mhir.eval.eval(fused, inputs = Map(in1 -> in1Val, in2 -> in2Val))
@@ -592,7 +595,7 @@ class StreamFusionTests extends AnyFunSuite {
 
     // Check that it works as expected after fusion with p1
     {
-      val fused = original.fuseWith(p1)
+      val fused = original.fuseWith(p1, handshake = false)
       // Need to increase delay in s1 and s2 to compensate for stage removed by fusion
       val updatedInputs = Map(
         s1 -> delayBy(inputs(s1), 1),
@@ -607,7 +610,7 @@ class StreamFusionTests extends AnyFunSuite {
 
     // Check that it works as expected after fusion with p2
     {
-      val fused = original.fuseWith(p2)
+      val fused = original.fuseWith(p2, handshake = false)
       // Need to increase delay in s3 and s4 to compensate for stage removed by fusion
       val updatedInputs = Map(
         s1 -> inputs(s1),
@@ -622,9 +625,117 @@ class StreamFusionTests extends AnyFunSuite {
 
     // Check that it works as expected after fusion with p1 and p2
     {
-      val fused = original.fuseWith(p1).fuseWith(p2)
+      val fused =
+        original.fuseWith(p1, handshake = false).fuseWith(p2, handshake = false)
       val actual = mhir.eval.eval(fused, handshake = false, inputs = inputs)
       assert(actual.dropPhysicalPrefix == expected)
     }
+  }
+
+  test("s.StmMap!(x => x << 1).StmMap#(x => x + 5)") {
+    val input = Param("s")(TyStm(U8, 8))
+    val original = {
+      val mapBang = {
+        val p = Param("p")(TyStm(U8, -1))
+        StmBuild(
+          n = 8,
+          delay = C(0)(),
+          initData = Undefined(Missing),
+          nextData = LShift(StmData(p)(), C(1)())(),
+          valid = True,
+          accumulators = Map(),
+          producers = Map(
+            p -> (input, True, C(0)())
+          )
+        )(annotations = Set(RegisterAnnotation(false))).tchk().lower
+      }
+      val mapHash = {
+        val p = Param("p")(TyStm(U8, -1))
+        StmBuild(
+          n = 8,
+          delay = C(1)(),
+          initData = Undefined(Missing),
+          nextData = Sum(StmData(p)(), C(5)(U8))(),
+          valid = True,
+          accumulators = Map(),
+          producers = Map(
+            p -> (mapBang, True, C(0)())
+          )
+        )(annotations = Set(RegisterAnnotation(true))).tchk().lower
+      }
+      mapHash.asInstanceOf[StmBuild]
+    }
+
+    val fused = original.producers
+      .map({ case (x, _) => x })
+      .foldLeft(original)({ case (s, x) => s.fuseWith(x, handshake = false) })
+
+    // Check that it still works
+    val inputs = Map(
+      input -> StmLiteral((0 until 8).map(_ + 10).map(C(_)(U8)): _*)().tchk()
+    )
+    val originalVal =
+      mhir.eval.eval(original, handshake = false, inputs = inputs)
+    val fusedVal = mhir.eval.eval(fused, handshake = false, inputs = inputs)
+    assert(fusedVal == originalVal)
+
+    // Check that the fused expression is sbuild#, rather than sbuild!
+    assert(fused.registerAnnotation.contains(true))
+  }
+
+  test("s.StmMap#(x => x + 5).StmMap!(x => x << 1)") {
+    val input = Param("s")(TyStm(U8, 8))
+    val original = {
+      val mapHash = {
+        val p = Param("p")(TyStm(U8, -1))
+        StmBuild(
+          n = 8,
+          delay = C(1)(),
+          initData = Undefined(Missing),
+          nextData = Sum(StmData(p)(), C(5)(U8))(),
+          valid = True,
+          accumulators = Map(),
+          producers = Map(
+            p -> (input, True, C(0)())
+          )
+        )(annotations = Set(RegisterAnnotation(true))).tchk().lower
+      }
+      val mapBang = {
+        val p = Param("p")(TyStm(U8, -1))
+        StmBuild(
+          n = 8,
+          delay = C(0)(),
+          initData = Undefined(Missing),
+          nextData = LShift(StmData(p)(), C(1)())(),
+          valid = True,
+          accumulators = Map(),
+          producers = Map(
+            p -> (mapHash, True, C(0)())
+          )
+        )(annotations = Set(RegisterAnnotation(false))).tchk().lower
+      }
+      mapBang.asInstanceOf[StmBuild]
+    }
+
+    val fused = original.producers
+      .map({ case (x, _) => x })
+      .foldLeft(original)({ case (s, x) => s.fuseWith(x, handshake = false) })
+
+    // Check that it still works
+    val inputs = Map(
+      input -> StmLiteral((0 until 8).map(_ + 10).map(C(_)(U8)): _*)().tchk()
+    )
+    val originalVal =
+      mhir.eval.eval(original, handshake = false, inputs = inputs)
+    val fusedVal = mhir.eval.eval(fused, handshake = false, inputs = inputs)
+    assert(fusedVal == originalVal)
+
+    // Check that the fused expression is sbuild#, rather than sbuild!
+    assert(fused.registerAnnotation.contains(true))
+
+    // Check that fusion was successful
+    assert(fused.producers.size == 1)
+    val (_, (actualInput, _, _)) = fused.producers.head
+    assert(actualInput == input)
   }
 }

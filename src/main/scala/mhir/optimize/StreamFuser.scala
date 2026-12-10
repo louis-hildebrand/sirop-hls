@@ -25,20 +25,20 @@ object StreamFuser {
 
   implicit class StmBuildFusion(consumer: StmBuild) {
 
-    def fuseWithUnique(): StmBuild = {
+    def fuseWithUnique(handshake: Boolean): StmBuild = {
       require(
         this.consumer.producers.size == 1,
         s"fuseWithUnique expected to find 1 producer, but found ${this.consumer.producers.size}"
       )
       val (x, _) = this.consumer.producers.head
-      this.fuseWith(x)
+      this.fuseWith(x, handshake = handshake)
     }
 
     /** Fuse a <code>StmBuild</code> with the input stream represented by
       * variable <code>x</code> (which must be one of the accumulator variables
       * in the stream).
       */
-    def fuseWith(x: Param): StmBuild = {
+    def fuseWith(x: Param, handshake: Boolean): StmBuild = {
       require(
         consumer.hasType,
         "Expression must have been type checked before fusion."
@@ -55,18 +55,32 @@ object StreamFuser {
             val namesClash =
               e.namesDefinedHere.intersect(consumer.namesDefinedHere).nonEmpty
             val s1 = if (namesClash) e.renameVars else e
-            // Need to be careful if the valid expression uses sdata; we need
-            // to make sure we don't end up using sdata in the ready expression
-            // somewhere
-            val s2 = if (s1.valid.contains(e => e.isInstanceOf[StmData])) {
-              addOutputRegisters(s1)
+            val consumerBitwidth = consumer.nextData.typ.bitwidth
+            val producerBitwidth = s1.nextData.typ.bitwidth
+            val shouldAddOutReg = (
+              // Need to be careful if the valid expression uses sdata; we need
+              // to make sure we don't end up using sdata in the ready expression
+              // somewhere
+              s1.valid.contains(classOf[StmData])
+              // ||
+              //  (consumer.registerAnnotation.contains(false) &&
+              //    s1.registerAnnotation.contains(true) &&
+              //    consumer.nextData.contains(StmData(x)()) &&
+              //    PE.isSmaller(producerBitwidth, consumerBitwidth)()
+              //      .getOrElse(false))
+            )
+            val s2 = if (shouldAddOutReg) {
+              addOutputRegisters(s1, handshake = handshake)
             } else {
               s1
             }
             s2
           }
+          val newRegisterAnnotation =
+            combineRegisterAnnotations(producer, consumer)
           // Update the delay annotations in the consumer so they're all
           // relative to the producer's epoch.
+          //
           // In absolute terms, each delay really represents an absolute time
           //   epoch + delay
           // and
@@ -74,21 +88,31 @@ object StreamFuser {
           //   = producerEpoch + consumerEpoch - producerEpoch + delay
           // so we need to add consumerEpoch - producerDelay to each delay
           // annotation in the consumer.
-          // Remove producer output register, so subtract 1 from the producer
-          // delay.
+          //
+          // We may need to remove the output register in the producer.
+          // Let r = 0 if the producer is sbuild! (i.e., no output register).
+          // Let r = 1 otherwise (i.e., sbuild# or sbuild).
+          //
           // Then (by the latency matching equation):
-          //     producerEpoch + producerDelay - 1 = consumerEpoch + xDelay
-          // ==> consumerEpoch - producerEpoch = producerDelay - 1 - xDelay
+          //     producerEpoch + producerDelay - r = consumerEpoch + xDelay
+          // ==> consumerEpoch - producerEpoch = producerDelay - r - xDelay
           // Example:
           //   if   producerDelay = 1 and xDelay = 0 (common case)
           //   then consumerEpoch - producerEpoch = 0
           val deltaDelay = (producer.delay.typ, xDelay.typ) match {
             case (_: TyAnyInt, _: TyAnyInt) =>
+              val r = producer.registerAnnotation match {
+                case Some(false)       => 0
+                case Some(true) | None => 1
+              }
+              // Furthermore, if we're re-enabling the output register in the
+              // consumer (i.e., switching from sbuild! to sbuild#), the delay
+              // needs to increase by one additional cycle
               Some(
                 SafeSum(
                   producer.delay,
                   SafeProd(C(-1)(), xDelay)(),
-                  C(-1)()
+                  C(-r)()
                 )().tchk().lower
               )
             case (t1, t2) =>
@@ -102,14 +126,25 @@ object StreamFuser {
               )
               None
           }
-          val updateDelay = deltaDelay match {
-            case None => (e: Expr) => e
-            case Some(delta) =>
-              (e: Expr) =>
+          val consumerDeltaDelay = consumer.registerAnnotation match {
+            case Some(false) =>
+              newRegisterAnnotation match {
+                case None | Some(RegisterAnnotation(true)) =>
+                  deltaDelay.map(deltaDelay =>
+                    SafeSum(deltaDelay, C(1)())().tchk().lower
+                  )
+                case Some(RegisterAnnotation(false)) => deltaDelay
+              }
+            case _ => deltaDelay
+          }
+          val updateDelayBy = (e: Expr, delta: Option[Expr]) =>
+            delta match {
+              case None => e
+              case Some(delta) =>
                 e.updateDelayIfPresent { delay =>
                   SafeSum(delay, delta)().tchk().lower
                 }
-          }
+            }
           val (_, consumerReady, _) = consumer.producers(x)
           // IN CONSUMER
           // | consumer ready | producer valid | result                     |
@@ -161,7 +196,7 @@ object StreamFuser {
                     next.subPreserveType(StmData(x)() -> producer.nextData),
                     y
                   )().tchk()
-                  y -> (init, newNext, updateDelay(delay))
+                  y -> (init, newNext, updateDelayBy(delay, deltaDelay))
                 })
           val newProducers =
             producer.producers
@@ -170,15 +205,13 @@ object StreamFuser {
               }) ++
               (consumer.producers - x)
                 .map({ case (y, (stm, ready, delay)) =>
-                  val newDelay = updateDelay(delay)
+                  val newDelay = updateDelayBy(delay, deltaDelay)
                   y -> (stm, (consumerCanStep && ready).tchk(), newDelay)
                 })
 
           val newAnnotations = consumer.annotations
             .flatMap({
-              case ra: RegisterAnnotation => Some(ra)
-              // Handled below
-              case _: NameAnnotation | _: SinkAnnotation => None
+              // Keep this match expression around as a reminder if I add more annotations
               // TODO: Combine these too?
               //       It seems like it might require some care.
               //       It probably isn't necessary anyway, since these are meant
@@ -186,13 +219,18 @@ object StreamFuser {
               case NoInputsAfterLastOut | NoOutputsAfterLastIn |
                   SelfControlledOutputs =>
                 None
+              // Handled below
+              case _: SinkAnnotation | _: NameAnnotation |
+                  _: RegisterAnnotation =>
+                None
             })
+            .toSet[StmBuildAnnotation]
             .++(combineSinks(producer.sinkAnnotation, consumer.sinkAnnotation))
             .+(combineNames(producer.nameAnnotation, consumer.nameAnnotation))
-            .toSet[StmBuildAnnotation]
+            .++(newRegisterAnnotation)
           StmBuild(
             consumer.n,
-            updateDelay(consumer.delay),
+            updateDelayBy(consumer.delay, consumerDeltaDelay),
             consumer.initData,
             newData,
             newValid,
@@ -229,7 +267,50 @@ object StreamFuser {
     }
   }
 
-  private def addOutputRegisters(s: StmBuild): StmBuild = {
+  private def combineNames(
+      producerName: Option[String],
+      consumerName: Option[String]
+  ): NameAnnotation = {
+    val p1 = producerName.getOrElse("_Unknown")
+    val p2 = if (p1.contains("+")) s"($p1)" else p1
+    val c1 = consumerName.getOrElse("_Unknown")
+    val c2 = if (c1.contains("+")) s"($c1)" else c1
+    NameAnnotation(s"$p2+$c2")
+  }
+
+  private def combineSinks(
+      producerSink: Option[Expr],
+      consumerSink: Option[Expr]
+  ): Option[SinkAnnotation] = {
+    (producerSink, consumerSink) match {
+      case (Some(e1), Some(e2)) => Some(SinkAnnotation(Tuple(e1, e2)()))
+      case (e1, e2) => e1.orElse(e2).flatMap(e => Some(SinkAnnotation(e)))
+    }
+  }
+
+  private def combineRegisterAnnotations(
+      producer: StmBuild,
+      consumer: StmBuild
+  ): Option[RegisterAnnotation] = {
+    (producer.registerAnnotation, consumer.registerAnnotation) match {
+      case (Some(p), Some(c))  => Some(RegisterAnnotation(p || c))
+      case (None, Some(true))  => Some(RegisterAnnotation(true))
+      case (Some(true), None)  => Some(RegisterAnnotation(true))
+      case (None, None)        => None
+      case (None, Some(false)) => None
+      case (Some(false), None) => None
+    }
+  }
+
+  def addOutputRegisters(s: StmBuild, handshake: Boolean): StmBuild = {
+    if (handshake) {
+      this.addOutputRegistersHandshake(s)
+    } else {
+      this.addOutputRegistersNoHandshake(s)
+    }
+  }
+
+  private def addOutputRegistersHandshake(s: StmBuild): StmBuild = {
     val data = Param("data")(s.nextData.typ)
     val valid = Param("valid")(TyBool)
     // TODO: use StmExtendBy to fix this? Maybe the added resource usage would defeat the purpose of fusion
@@ -264,24 +345,22 @@ object StreamFuser {
     )(annotations = s.annotations).tchk().asInstanceOf[StmBuild]
   }
 
-  private def combineNames(
-      producerName: Option[String],
-      consumerName: Option[String]
-  ): NameAnnotation = {
-    val p1 = producerName.getOrElse("_Unknown")
-    val p2 = if (p1.contains("+")) s"($p1)" else p1
-    val c1 = consumerName.getOrElse("_Unknown")
-    val c2 = if (c1.contains("+")) s"($c1)" else c1
-    NameAnnotation(s"$p2+$c2")
-  }
-
-  private def combineSinks(
-      producerSink: Option[Expr],
-      consumerSink: Option[Expr]
-  ): Option[SinkAnnotation] = {
-    (producerSink, consumerSink) match {
-      case (Some(e1), Some(e2)) => Some(SinkAnnotation(Tuple(e1, e2)()))
-      case (e1, e2) => e1.orElse(e2).flatMap(e => Some(SinkAnnotation(e)))
-    }
+  private def addOutputRegistersNoHandshake(s: StmBuild): StmBuild = {
+    assert(s.registerAnnotation.contains(true))
+    val data = Param("data")(s.nextData.typ)
+    val newAccumulator = (s.initData, s.nextData, Tuple()())
+    val newAnnotations = s.annotations.map({
+      case RegisterAnnotation(true) => RegisterAnnotation(false)
+      case a                        => a
+    })
+    StmBuild(
+      s.n,
+      s.delay,
+      Undefined(Missing), // no longer used
+      data,
+      s.valid,
+      s.accumulators + (data -> newAccumulator),
+      s.producers
+    )(annotations = newAnnotations).tchk().asInstanceOf[StmBuild]
   }
 }
