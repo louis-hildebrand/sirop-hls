@@ -33,7 +33,7 @@ class GreedyStmFuserTests extends AnyFunSuite {
     val input = Param("input")(TyStm(U8, n))
     val mapPlus = (input: Expr, k: Expr) => SimpleMap(input, x => Sum(k, x)())
     val original = mapPlus(mapPlus(input, C(1)(U8)), C(2)(U8))
-    val actual = fusionPassHandshake.fuse(original)
+    val actual = fusionPassHandshake.fuse(original, fuseHashIntoBang = true)
 
     // Correctness
     val exampleIn = StmLiteral((0 until n).map(C(_)(U8)): _*)().tchk()
@@ -81,7 +81,7 @@ class GreedyStmFuserTests extends AnyFunSuite {
       }
       vecAccessStm.lower
     }
-    val actual = fusionPassHandshake.fuse(original)
+    val actual = fusionPassHandshake.fuse(original, fuseHashIntoBang = true)
 
     // Correctness
     val originalVal = mhir.eval.eval(original)
@@ -161,7 +161,7 @@ class GreedyStmFuserTests extends AnyFunSuite {
       }
       zip.lower
     }
-    val actual = fusionPassHandshake.fuse(original)
+    val actual = fusionPassHandshake.fuse(original, fuseHashIntoBang = true)
 
     // Correctness
     val exampleIn = StmLiteral(
@@ -236,7 +236,7 @@ class GreedyStmFuserTests extends AnyFunSuite {
       }
       s1.lower
     }
-    val actual = fusionPassHandshake.fuse(original)
+    val actual = fusionPassHandshake.fuse(original, fuseHashIntoBang = true)
 
     // Correctness
     val exampleIn = StmLiteral(
@@ -304,7 +304,9 @@ class GreedyStmFuserTests extends AnyFunSuite {
       zip.asInstanceOf[StmBuild]
     }
 
-    val fused = fusionPassNoHandshake.fuse(original).asInstanceOf[StmBuild]
+    val fused = fusionPassNoHandshake
+      .fuse(original, fuseHashIntoBang = true)
+      .asInstanceOf[StmBuild]
 
     // Check that it still works
     val inputs = Map(

@@ -30,7 +30,8 @@ class Optimizer(
     unusedDataRemover: UnusedDataRemover,
     registerAnnotationInserter: RegisterAnnotationInserter,
     headByParam: Map[Param, Expr],
-    latencyByParam: Map[Param, Latency]
+    latencyByParam: Map[Param, Latency],
+    handshake: Boolean
 ) {
 
   private implicit val logger: Logger = Logger(getClass.getName)
@@ -64,24 +65,31 @@ class Optimizer(
     logger.debug(s"stream fusion: ${fusionPass.strategy}")
     val s4 = time("stream fusion", level = Level.DEBUG) {
       @tailrec
-      def fix(s: Expr, i: Int): Expr = {
+      def fix(s: Expr, i: Int, fuseHashIntoBang: Boolean): Expr = {
         logger.debug(s"stream fusion + letstm simplification: iteration $i")
-        val fused = fusionPass.fuse(s)
+        val fused = fusionPass.fuse(s, fuseHashIntoBang = fuseHashIntoBang)
         // Simplify in case there are some instances of LetStm which now have
         // at most one consumer
         val simpl = letStmSimplifier.simplifyAll(fused)
-        if (simpl == s) {
+        val fixpoint = simpl == s
+        if (fixpoint && fuseHashIntoBang) {
           logger.debug(
             s"reached fixpoint for greedy fusion after ${i + 1} iterations"
           )
           simpl
+        } else if (fixpoint && !fuseHashIntoBang) {
+          fix(simpl, i = i + 1, fuseHashIntoBang = true)
         } else {
           // Getting rid of the LetStm may have revealed new fusion
           // opportunities
-          fix(simpl, i = i + 1)
+          fix(simpl, i = i + 1, fuseHashIntoBang = fuseHashIntoBang)
         }
       }
-      fix(s3, i = 0)
+      // When the handshake protocol is enabled, there shouldn't be any
+      // instances of sbuild!.
+      // Therefore, skip straight to the second round of fixpoint iteration,
+      // in which fuseHashIntoBang = true
+      fix(s3, i = 0, fuseHashIntoBang = this.handshake)
     }
 
     val s5 = {
@@ -212,7 +220,8 @@ object Optimizer {
       unusedDataRemover,
       registerAnnotationInserter,
       headByParam = headByParam,
-      latencyByParam = latencyByParam
+      latencyByParam = latencyByParam,
+      handshake = handshake
     )
   }
 }

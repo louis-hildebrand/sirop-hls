@@ -26,7 +26,7 @@ class StmSourceFusionPassTests extends AnyFunSuite {
         SimpleZip(SimpleZip(input1, x), SimpleZip(input2, x))
       )().tchk().lower
     }
-    val fused = pass.fuse(original)
+    val fused = pass.fuse(original, fuseHashIntoBang = true)
 
     // Correctness
     val inputs = Map(
