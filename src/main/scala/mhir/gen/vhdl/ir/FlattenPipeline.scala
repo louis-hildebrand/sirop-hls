@@ -255,7 +255,12 @@ object FlattenPipeline {
 
   private def makeDataRegisterExplicitInSbuild(e: Expr): Expr = {
     e.map(makeDataRegisterExplicitInSbuild).tchk() match {
-      case s: StmBuild =>
+      case s: StmBuild if s.registerAnnotation.isEmpty =>
+        val name = s.nameAnnotation.getOrElse("sbuild")
+        throw new IllegalArgumentException(
+          s"missing output register annotation for $name"
+        )
+      case s: StmBuild if s.registerAnnotation.contains(true) =>
         assert(s.nextData.hasType, "next data expression should have a type")
         val newData = Param("data")(s.nextData.typ)
         val newAccumulator =

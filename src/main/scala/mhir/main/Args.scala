@@ -1,6 +1,7 @@
 package mhir.main
 
 import ch.qos.logback.classic.Level
+import mhir.delay.RegisterAnnotationInsertionStrategy
 import mhir.gen.vhdl.VhdlGeneratorOptions
 import mhir.ir.FileError
 import mhir.main.shared._
@@ -68,6 +69,8 @@ object Args {
     var inlineLetStm = true
     var fuse = true
     var fission = true
+    var registerInsertionStrategy: RegisterAnnotationInsertionStrategy =
+      RegisterAnnotationInsertionStrategy.Auto
     var matchLatency = true
     var matchLatencyInTests = true
     var removeUnusedData = true
@@ -297,6 +300,22 @@ object Args {
           fuse = false
         case "--opt:no-fission" =>
           fission = false
+        case "--opt:out-reg" =>
+          mutArgs.drop(1).headOption match {
+            case Some("auto") =>
+              registerInsertionStrategy =
+                RegisterAnnotationInsertionStrategy.Auto
+            case Some("always") =>
+              registerInsertionStrategy =
+                RegisterAnnotationInsertionStrategy.Always
+            case Some(x) =>
+              throw new BadArgsException(
+                s"invalid value for ${mutArgs.head}: '$x'"
+              )
+            case None =>
+              throw new BadArgsException(s"missing value for ${mutArgs.head}")
+          }
+          numToDrop = 2
         case "--opt:no-latmatch" =>
           matchLatency = false
         case "--opt:no-latmatch-in-tests" =>
@@ -501,6 +520,7 @@ object Args {
         inlineLetStm = inlineLetStm,
         fuse = fuse,
         fission = fission,
+        registerInsertionStrategy = registerInsertionStrategy,
         matchLatency = matchLatency,
         matchLatencyInTests = matchLatencyInTests,
         removeUnusedData = removeUnusedData,

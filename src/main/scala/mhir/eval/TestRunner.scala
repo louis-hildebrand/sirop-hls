@@ -2,7 +2,7 @@ package mhir.eval
 
 import com.typesafe.scalalogging.Logger
 import mhir.ir._
-import mhir.sugar.{AllOne, AllZero, BitwiseAnd, BitwiseNot, StmCst}
+import mhir.sugar.{AllOne, AllZero, BitwiseAnd, BitwiseNot}
 import mhir.typecheck._
 import os.Path
 
@@ -107,9 +107,9 @@ class TestRunner(testIdx: Int, handshake: Boolean, showPhysical: Boolean) {
     }
     val ignore = eval("'ignoring' stream", expectedPath) {
       a.ignore.getOrElse({
-        val TyStm(t, n) = a.expectedOutput.typ
-        // TODO: bypass evaluation in this case and just make a stream literal directly?
-        StmCst(n, AllZero(t))()
+        val TyStm(t, IntCst(n)) = a.expectedOutput.typ
+        val z = AllZero(t)
+        StmLiteral((0 until n.toInt).map(_ => z): _*)(a.expectedOutput.typ)
       })
     }
     val expectedLogical =

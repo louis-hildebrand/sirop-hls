@@ -38,25 +38,6 @@ case class StmOutputScheduler(
     e4
   }
 
-  /** Splits an expression into at most two stages---one for the producer and
-    * possibly one for the consumer---such that the delay in the consumer is
-    * zero.
-    *
-    * The goal is to move as many AST nodes as possible to the consumer, but
-    * only ones whose delay is zero (e.g., a tuple access).
-    */
-  def moveZeroDelayToConsumer(e: Expr): ComputationSchedule = {
-    require(
-      e.hasType,
-      "expression must be type checked before stream output scheduling"
-    )
-    require(
-      !e.hasSyntaxSugar,
-      "expression must be lowered before stream output scheduling"
-    )
-    doMoveZeroDelayToConsumer(e)
-  }
-
   private def doSchedule(
       staticVars: Set[Param],
       varCosts: Map[Param, Long]

@@ -1,5 +1,5 @@
 [INFO ] schedule:
 [INFO ]   go @ 0
 [INFO ]   s @ 0
-[INFO ]   output @ 2
+[INFO ]   output @ 1
 [INFO ] VHDL testbench passed!

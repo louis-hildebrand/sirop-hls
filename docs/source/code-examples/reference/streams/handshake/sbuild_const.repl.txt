@@ -1,0 +1,6 @@
+> __handshake = true
+>
+> sbuild(3 /*length*/)(7:u8 /*data*/, true /*valid*/) {} {}
+[7:u8, 7:u8, 7:u8]s
+> sbuild(5 /*length*/)(-3:i8 /*data*/, true /*valid*/) {} {}
+[-3:i8, -3:i8, -3:i8, -3:i8, -3:i8]s

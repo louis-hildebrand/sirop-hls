@@ -70,9 +70,19 @@ object SelfControlledOutputs extends StmBuildAnnotation {
   * registers if you want them to be available for DSP register packing (e.g.,
   * in [[mhir.gen.vhdl.agilex7.DspSelection]]).
   */
-// TODO: warning if this has free variables?
-// TODO: warning if there are more than one of these?
 case class SinkAnnotation(sink: Expr) extends StmBuildAnnotation {
 
   def map(f: Expr => Expr): SinkAnnotation = SinkAnnotation(f(this.sink))
+}
+
+/** Control whether there is a register at the output of the given
+  * [[mhir.ir.StmBuild]].
+  *
+  * If there is no [[RegisterAnnotation]] for a given [[mhir.ir.StmBuild]], the
+  * compiler will choose a value automatically. In this case, the output delay
+  * annotation should assume there is a register. If the compiler decides to
+  * omit the output register, it will update the delay annotation accordingly.
+  */
+case class RegisterAnnotation(outReg: Boolean) extends StmBuildAnnotation {
+  override def map(f: Expr => Expr): StmBuildAnnotation = this
 }

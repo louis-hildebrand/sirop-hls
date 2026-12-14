@@ -79,6 +79,7 @@ private[eval] object StmPipeline {
   def apply(
       e: Expr,
       inputs: Map[Param, Expr],
+      requireRegisterAnnotation: Boolean,
       initialLoc: StmNodeLocation = InMain
   ): StmPipeline = {
     val pipe = new StmPipeline(
@@ -96,7 +97,7 @@ private[eval] object StmPipeline {
         })
         .toMap[Expr, Expr]
     )
-    init(pipe, eWithInputs, idByVar = Map(), loc = initialLoc)
+    init(pipe, eWithInputs, Map(), initialLoc, requireRegisterAnnotation)
     pipe
   }
 
@@ -104,7 +105,8 @@ private[eval] object StmPipeline {
       pipe: StmPipeline,
       e: Expr,
       idByVar: Map[Param, StmNodeId],
-      loc: StmNodeLocation
+      loc: StmNodeLocation,
+      requireRegisterAnnotation: Boolean
   ): StmNodeId = {
     require(
       e.hasType,
@@ -124,7 +126,13 @@ private[eval] object StmPipeline {
         pipe.addNode(newSink)
         pipe.sinkId = newSink.id
       case s: StmBuild =>
-        val newSink = makeStmBuildNode(s, pipe, idByVar, loc)
+        val newSink = makeStmBuildNode(
+          s,
+          pipe,
+          idByVar,
+          loc,
+          requireRegisterAnnotation = requireRegisterAnnotation
+        )
         pipe.addNode(newSink)
         pipe.addEdges(
           newSink.hw.inputs.map({ case (_, id) => id -> newSink.id }).toSeq: _*
@@ -138,12 +146,13 @@ private[eval] object StmPipeline {
               " The buffer size will be ignored, which may lead to the program producing incorrect results."
           )
         }
-        init(pipe, in, idByVar, loc)
-        init(pipe, out, idByVar + (x -> pipe.sinkId), loc)
+        init(pipe, in, idByVar, loc, requireRegisterAnnotation)
+        val newIdByVar = idByVar + (x -> pipe.sinkId)
+        init(pipe, out, newIdByVar, loc, requireRegisterAnnotation)
       case x: Param if idByVar.contains(x) =>
         pipe.sinkId = idByVar(x)
       case TestInput(e, x) =>
-        init(pipe = pipe, e = e, idByVar = Map(), loc = TestStimulus(x))
+        init(pipe, e, Map(), TestStimulus(x), requireRegisterAnnotation)
       case e =>
         throw new IllegalArgumentException(
           s"expression cannot be made into a stream pipeline: $e"
@@ -156,7 +165,8 @@ private[eval] object StmPipeline {
       s: StmBuild,
       pipe: StmPipeline,
       idByVar: Map[Param, StmNodeId],
-      loc: StmNodeLocation
+      loc: StmNodeLocation,
+      requireRegisterAnnotation: Boolean
   ): StmBuildNode = {
     val name = s.nameAnnotation.getOrElse("sbuild")
     val n = eval(s.n).getIntCstOrElse({ case u =>
@@ -169,7 +179,7 @@ private[eval] object StmPipeline {
         throw MissingRequiredValue(s"output delay in $name evaluated to $u")
     })
     val inputs = s.producers.map({ case (x, (z, _, _)) =>
-      x -> init(pipe, z, idByVar, loc)
+      x -> init(pipe, z, idByVar, loc, requireRegisterAnnotation)
     })
     val myEpochByProducer = s.producers
       .map({ case (x, (_, _, delayExpr)) =>
@@ -222,12 +232,28 @@ private[eval] object StmPipeline {
           + " The absolute latency must be non-negative."
       )
     }
+    val outReg = s.registerAnnotation.getOrElse({
+      if (requireRegisterAnnotation) {
+        throw new AssertionError(
+          s"missing output register annotation for $name"
+        )
+      } else {
+        val default = true
+        logger.debug(
+          s"missing output register annotation for $name; defaulting to $default"
+        )
+        default
+      }
+    })
+    val initialData =
+      if (outReg) eval(s.initData) else Undefined(s.initData.typ)
     StmBuildNode(
       pipe = pipe,
-      data = eval(s.initData),
+      dataRegister = initialData,
       hw = StmNodeHardware(
         id = StmNodeId(Param("sbuild")().name),
         data = s.nextData,
+        outReg = outReg,
         inputs = inputs,
         nextByAccumulator = s.accumulators
           .map({ case (x, (_, next, _)) => x -> next }),

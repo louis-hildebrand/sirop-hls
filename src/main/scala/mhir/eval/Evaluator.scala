@@ -15,7 +15,11 @@ import scala.language.{existentials, implicitConversions}
   *   the maximum number of steps without a valid output from a [[StmBuild]]
   *   node. If this is less than or equal to zero, then there is no limit.
   */
-class Evaluator(val handshake: Boolean, val maxInvalidSteps: Int) {
+class Evaluator(
+    val handshake: Boolean,
+    val maxInvalidSteps: Int,
+    val requireRegisterAnnotation: Boolean
+) {
 
   private val logger: Logger = Logger(getClass.getName)
 
@@ -39,8 +43,12 @@ class Evaluator(val handshake: Boolean, val maxInvalidSteps: Int) {
       case TyData(_) =>
         DataEvaluator.evalBigStep(stmData)(e.tchk().lower)
       case _: TyStm =>
-        val pipe =
-          StmPipeline(expr, inputs = inputs, handshake = this.handshake)
+        val pipe = StmPipeline(
+          expr,
+          inputs = inputs,
+          handshake = this.handshake,
+          requireRegisterAnnotation = requireRegisterAnnotation
+        )
         evalPipeline(pipe, Seq(), Seq(), invalidSteps = 0)
       case _ =>
         logger.warn(
@@ -102,11 +110,13 @@ object Evaluator {
 
   def apply(
       handshake: Boolean,
-      maxInvalidSteps: Option[Int] = None
+      maxInvalidSteps: Option[Int] = None,
+      requireRegisterAnnotation: Boolean
   ): Evaluator = {
     new Evaluator(
       handshake = handshake,
-      maxInvalidSteps = maxInvalidSteps.getOrElse(DefaultMaxInvalidSteps)
+      maxInvalidSteps = maxInvalidSteps.getOrElse(DefaultMaxInvalidSteps),
+      requireRegisterAnnotation = requireRegisterAnnotation
     )
   }
 }

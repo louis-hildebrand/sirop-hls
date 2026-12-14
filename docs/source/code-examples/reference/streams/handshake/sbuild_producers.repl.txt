@@ -1,0 +1,11 @@
+> __handshake = true
+>
+> s1 = [1:u8, 2:u8, 3:u8, 4:u8]s
+>
+> sbuild(4)(sdata(p) * sdata(p), true) {} { (p: Stm[u8, -1 /*ignored*/]) = { stm: s1, ready: true } }
+[1:u8, 4:u8, 9:u8, 16:u8]s
+>
+> // There can be multiple producers
+> s2 = [false, true, false, true]s
+> sbuild(4)((sdata(p1), sdata(p2)), true) {} { (p1: Stm[u8, -1]) = { stm: s1, ready: true }, (p2: Stm[bool, -1]) = { stm: s2, ready: true } }
+[(1:u8, false), (2:u8, true), (3:u8, false), (4:u8, true)]s

@@ -463,6 +463,42 @@ class ParserTests extends AnyFunSuite {
     assert(actual == expected)
   }
 
+  test("sbuild!") {
+    val src = "sbuild!(8)(42:u8, 42:u8, true) {} {}"
+    val actual = Parser.parse(src).body
+    val expected = {
+      StmBuild(
+        n = C(8)(),
+        delay = Tuple()(),
+        initData = C(42)(U8),
+        nextData = C(42)(U8),
+        valid = True,
+        accumulators = Map(),
+        producers = Map()
+      )(annotations = Set(RegisterAnnotation(false)))
+    }
+    assert(actual == expected)
+    assert(actual.asInstanceOf[StmBuild].annotations == expected.annotations)
+  }
+
+  test("sbuild#") {
+    val src = "sbuild#(8)(42:u8, 42:u8, true) {} {}"
+    val actual = Parser.parse(src).body
+    val expected = {
+      StmBuild(
+        n = C(8)(),
+        delay = Tuple()(),
+        initData = C(42)(U8),
+        nextData = C(42)(U8),
+        valid = True,
+        accumulators = Map(),
+        producers = Map()
+      )(annotations = Set(RegisterAnnotation(true)))
+    }
+    assert(actual == expected)
+    assert(actual.asInstanceOf[StmBuild].annotations == expected.annotations)
+  }
+
   test("sdata(s).0.1.2") {
     val src = "sdata(s).0.1.2"
     val expected = StmData(Param("s", -1)(Missing))().__0.__1.__2
