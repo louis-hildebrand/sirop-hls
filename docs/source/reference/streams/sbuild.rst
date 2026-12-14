@@ -7,9 +7,15 @@ The compiler internally translates each stream-related operator (:func:`StmMap`,
 Examples: Basic Features
 ------------------------
 
+Output Data
+^^^^^^^^^^^
+
 One of the simplest possible uses of ``sbuild`` is for building a stream of constants (as in :func:`StmCst`).
 
 .. literalinclude:: /code-examples/reference/streams/handshake/sbuild_const.repl.txt
+
+Accumulators
+^^^^^^^^^^^^
 
 .. _sbuild-counter:
 
@@ -18,16 +24,36 @@ A simple example of this would be a counter stream (as in :func:`StmCount` or :f
 
 .. literalinclude:: /code-examples/reference/streams/handshake/sbuild_accumulators.repl.txt
 
+Producers
+^^^^^^^^^
+
 ``sbuild`` can also have some input streams, i.e., "producers" (as in :func:`StmMap` or :func:`StmZip`).
 The data from those producer streams can be accessed using ``sdata``.
 
 .. literalinclude:: /code-examples/reference/streams/handshake/sbuild_producers.repl.txt
 
-..
-    TODO: Show example with valid != true (e.g., StmReduce?)
+Valid
+^^^^^
 
-..
-    TODO: Show example with ready != true (e.g., interleaving two streams?)
+The "valid" expression can be used to filter the output (as in :func:`StmReduce`).
+
+.. literalinclude:: /code-examples/reference/streams/handshake/sbuild_valid.repl.txt
+
+It is an error if the "valid" expression evaluates to ``undefined``.
+
+.. literalinclude:: /code-examples/reference/streams/handshake/sbuild_valid_undefined.repl.txt
+
+Ready
+^^^^^
+
+The "ready" expression for a given producer can be used to exert backpressure (as in :func:`StmConcat`).
+The producer will not advance to the next element until the "ready" expression evaluates to ``true``.
+
+.. literalinclude:: /code-examples/reference/streams/handshake/sbuild_ready.repl.txt
+
+It is an error if the "ready" expression evaluates to ``undefined``.
+
+.. literalinclude:: /code-examples/reference/streams/handshake/sbuild_ready_undefined.repl.txt
 
 ..
     TODO: Explain motivation for sbuild (similarity to 'scan')?

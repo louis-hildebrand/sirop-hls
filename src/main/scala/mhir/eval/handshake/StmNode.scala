@@ -191,11 +191,10 @@ private[handshake] case class StmBuildNode(
       val ready = eval(readyExpr.subPreserveType(this.accSubs)) match {
         case False => false
         case True  => true
-        case _: Undefined =>
+        case v =>
           throw MissingRequiredValue(
-            s"'ready' for producer '$x' evaluated to undefined"
+            s"'ready' for producer '$x' evaluated to $v"
           )
-        case v => throw new AssertionError(s"ready evaluated to $v")
       }
       x -> ready
     })
