@@ -81,8 +81,6 @@ class GreedyStmFusionPass(
       x: Param,
       fuseHashIntoBang: Boolean
   ): StmBuild = {
-    // TODO! I might need to run register annotation insertion before fusion for this
-    //       to work.
     val (producer: StmBuild, _, _) = original.producers(x)
     val hashIntoBang = producer.registerAnnotation.contains(true) &&
       original.registerAnnotation.contains(false)
@@ -101,7 +99,7 @@ class GreedyStmFusionPass(
       //   * It would save one cycle of latency, if s2 has higher latency than s1.
       //   * It would save some flip-flops, if the bitwidth of (f(x), y) is greater than
       //     the bitwidth of f(x).
-      // TODO! Maybe I should be a bit more careful in deciding whether fusion is beneficial
+      // TODO: Maybe I should be a bit more careful in deciding whether fusion is beneficial
       val producerHasHigherBitwidth = PartialEvalPass
         .isGreater(
           producer.nextData.typ.bitwidth,

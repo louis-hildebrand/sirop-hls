@@ -9,8 +9,7 @@ import org.scalatest.funsuite.AnyFunSuite
 class StmSourceFusionPassTests extends AnyFunSuite {
 
   private val pass = {
-    // TODO! This pass is not actually used with handshake = true!
-    StmSourceFusionPass(StmBuildSimplifier(), handshake = true)
+    StmSourceFusionPass(StmBuildSimplifier(), handshake = false)
   }
 
   test("ZipWithThree") {
