@@ -179,7 +179,7 @@ object EnabledUnusedDataRemover extends UnusedDataRemover {
                   producer.valid,
                   producer.accumulators,
                   producer.producers
-                )().tchk()
+                )(annotations = producer.annotations).tchk()
                 StmBuild(
                   consumer.n,
                   consumer.delay,
@@ -194,7 +194,9 @@ object EnabledUnusedDataRemover extends UnusedDataRemover {
                       y -> (stm, ready.subAndEraseType(x -> newX).tchk(), delay)
                     })
                     .+(newX -> (newProducer, ready, delay))
-                )().tchk().asInstanceOf[StmBuild]
+                )(annotations = consumer.annotations)
+                  .tchk()
+                  .asInstanceOf[StmBuild]
               }
             case (acc, _) => acc
           })
