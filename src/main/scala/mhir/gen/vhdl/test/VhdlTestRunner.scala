@@ -2,8 +2,6 @@ package mhir.gen
 package vhdl
 package test
 
-import com.typesafe.scalalogging.Logger
-import mhir.delay.DiscardAccumulatorDelays
 import mhir.gen.{
   DesignCompileFailed,
   SimulationFailed,
@@ -13,9 +11,6 @@ import mhir.gen.{
   TestbenchCompileFailed,
   UnknownFailure
 }
-import mhir.ir._
-import mhir.logging.time
-import org.slf4j.event.Level
 import os.Path
 
 import scala.io.Source
@@ -24,10 +19,6 @@ import scala.sys.process._
 /** Provides methods for testing a VHDL project.
   */
 object VhdlTestRunner {
-  private val VHDL_DIR = os.pwd / "src" / "test" / "vhdl"
-  private[vhdl] val VHDL_TEST_DIR = VHDL_DIR / "auto_tests"
-
-  private implicit val logger: Logger = Logger(getClass.getName)
 
   /** Test an existing VHDL project that has both a design and a testbench.
     *
@@ -56,60 +47,6 @@ object VhdlTestRunner {
       case 9  => MissingVsim
       case 10 => MissingVcom
       case _  => UnknownFailure
-    }
-  }
-
-  def testExpr(
-      e: Expr,
-      inputs: Seq[Seq[DirectTestInput]] = Seq(Seq()),
-      options: VhdlGeneratorOptions = VhdlGeneratorOptions(),
-      timeLimit: String = "5m"
-  ): TestResult = {
-    require(inputs.nonEmpty)
-    os.remove.all(VHDL_TEST_DIR)
-    os.makeDir.all(VHDL_TEST_DIR)
-    time("generating VHDL design", Level.DEBUG) {
-      VhdlGenerator.emitVhdl(
-        DiscardAccumulatorDelays.apply(e),
-        VHDL_TEST_DIR,
-        options
-      )
-    }
-    time("generating VHDL testbench", Level.DEBUG) {
-      VhdlTestbenchGenerator.makeTestbench(
-        inputs,
-        e,
-        VHDL_TEST_DIR,
-        options = options
-      )
-    }
-    time("running simulation", Level.DEBUG) {
-      testExistingProject(VHDL_TEST_DIR, options, timeLimit = timeLimit)
-    }
-  }
-
-  def testWithoutHandshake(
-      e: Expr,
-      io: TestSuiteIO,
-      options: VhdlGeneratorOptions = VhdlGeneratorOptions(),
-      timeLimit: String = "5m"
-  ): TestResult = {
-    val updatedOptions = options.copy(handshake = false)
-    os.remove.all(VHDL_TEST_DIR)
-    os.makeDir.all(VHDL_TEST_DIR)
-    time("generating VHDL design", Level.DEBUG) {
-      VhdlGenerator.emitVhdl(e, VHDL_TEST_DIR, options = updatedOptions)
-    }
-    time("generating VHDL testbench", Level.DEBUG) {
-      VhdlTestbenchGenerator.makeDirectTestbench(
-        io,
-        VHDL_TEST_DIR,
-        testNotReady = false,
-        options = updatedOptions
-      )
-    }
-    time("running simulation", Level.DEBUG) {
-      testExistingProject(VHDL_TEST_DIR, options, timeLimit = timeLimit)
     }
   }
 

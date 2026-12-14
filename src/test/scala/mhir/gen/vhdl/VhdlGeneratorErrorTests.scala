@@ -7,7 +7,6 @@ import mhir.delay.{
   RegisterAnnotationInsertionStrategy
 }
 import mhir.gen.CodegenError
-import mhir.gen.vhdl.test.VhdlTestRunner
 import mhir.ir._
 import mhir.sugar._
 import mhir.sugar.handshake.StmDrop
@@ -38,7 +37,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val concat = StmConcat(s, s).tchk().lower
     val f = this.prepare(Function(s, concat)())
     val exc = intercept[IllegalArgumentException](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR)
     )
     assert(exc.getMessage.contains("Top-level parameter s is used 2 times."))
   }
@@ -49,7 +48,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val zip = StmZip(StmTake(s, 2)(), StmDrop(s, n - 2)())().tchk().lower
     val f = this.prepare(Function(s, zip)())
     val exc = intercept[IllegalArgumentException](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR)
     )
     assert(exc.getMessage.contains("Top-level parameter s is used 2 times."))
   }
@@ -61,7 +60,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val zip = StmZip(s0, s)().tchk().lower
     val f = this.prepare(Function(s, LetStm(1, s0, s, zip)())())
     val exc = intercept[IllegalArgumentException](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR)
     )
     assert(
       exc.getMessage.contains("Top-level parameter my_input is used 2 times.")
@@ -78,7 +77,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     )
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -92,7 +91,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
       this.prepare(TyStm(U8, 64) ::+ (s => SimpleMap(s, x => x + C(5)(U8))))
     val options = VhdlGeneratorOptions(topName = "map")
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -105,7 +104,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val f = this.prepare(TyStm(U8, 64) ::+ (s => SimpleNop(s)))
     val options = VhdlGeneratorOptions(topName = "buffer")
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -119,7 +118,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -133,7 +132,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -147,7 +146,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false, outName = Some("out"))
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -162,7 +161,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val options =
       VhdlGeneratorOptions(handshake = false, outName = Some("next"))
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
@@ -176,7 +175,7 @@ class VhdlGeneratorErrorTests extends AnyFunSuite {
     val f = this.prepare(Function(x, SimpleMap(x, x => x * C(3)(I16)))())
     val options = VhdlGeneratorOptions(handshake = false)
     val exc = intercept[CodegenError](
-      VhdlGenerator.emitVhdl(f, VhdlTestRunner.VHDL_TEST_DIR, options)
+      VhdlGenerator.emitVhdl(f, VhdlUnitTestRunner.VHDL_TEST_DIR, options)
     )
     assert(
       exc.getMessage.contains(
