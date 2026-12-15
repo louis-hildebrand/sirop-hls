@@ -578,16 +578,13 @@ object Compiler {
       val analysis = new LatencyAnalysis(handshake = prog.handshake)
       val latencyByParam = prog.accel.inputDelays
         .map({ case (x, d) => x -> Latency(d) })
-      analysis.actualLatency(body, latencyByParam).latency
-    }
-    outLatency match {
-      case _: LatencyConcrete => ()
-      case _ =>
-        if (!prog.handshake) {
-          throw SemanticError(
-            "there is a latency mismatch and automatic latency matching is disabled"
-          )
-        }
+      analysis
+        .actualLatency(
+          body,
+          latencyByParam,
+          errorWhenNotMatching = !prog.handshake
+        )
+        .latency
     }
     val linesToReport = prog.accel.inputDelays.toSeq
       .map({ case (x, d) => s"${x.name} @ $d" })
