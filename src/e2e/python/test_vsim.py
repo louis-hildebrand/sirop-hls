@@ -41,14 +41,20 @@ def run(src: Path, skip: bool, cli_args: list[str], save: bool) -> bool:
         print(Fore.YELLOW + "SKIP" + Style.RESET_ALL)
         return True
     vhdl_dir = c.ACTUAL_OUTPUTS / name
+    args = [
+        "java", "-jar", c.JAR.as_posix(),
+        src.as_posix(),
+        "--out:vhdl", vhdl_dir.as_posix(),
+        "--overwrite",
+        "--out:vhdl:run-sim"
+    ]
+    args += cli_args
+    expected_schedule_file = src.with_suffix(".schedule.txt")
+    actual_schedule_file = c.ACTUAL_OUTPUTS / f"{name}.schedule.txt"
+    if expected_schedule_file.is_file():
+        args += ["--out:schedule", actual_schedule_file.as_posix()]
     result = subprocess.run(
-        [
-            "java", "-jar", c.JAR.as_posix(),
-            src.as_posix(),
-            "--out:vhdl", vhdl_dir.as_posix(),
-            "--overwrite",
-            "--out:vhdl:run-sim"
-        ] + cli_args,
+        args,
         encoding="utf-8",
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -66,6 +72,9 @@ def run(src: Path, skip: bool, cli_args: list[str], save: bool) -> bool:
         # Check output
         expected_out_file = src.with_suffix(".vsim.txt")
         assert_equals("output", actual_out_file, expected_out_file, save=save)
+        # Check schedule
+        if expected_schedule_file.is_file():
+            assert_equals("schedule", actual_schedule_file, expected_schedule_file, save=save)
         print(Fore.GREEN + "OK" + Style.RESET_ALL)
         return True
     except TestFailed as e:

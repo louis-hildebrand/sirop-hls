@@ -1,0 +1,4 @@
+port,direction,latency_clock_cycles
+data_i,in,0
+valid_i,in,0
+output,out,1

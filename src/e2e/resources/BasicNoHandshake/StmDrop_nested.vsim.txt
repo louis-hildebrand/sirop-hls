@@ -1,4 +1,1 @@
-[INFO ] schedule:
-[INFO ]   s @ 0
-[INFO ]   output @ 8
 [INFO ] VHDL testbench passed!
