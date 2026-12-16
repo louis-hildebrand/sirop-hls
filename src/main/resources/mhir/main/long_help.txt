@@ -13,7 +13,7 @@ Source Arguments:
                                 is currently specified in the source code. For
                                 example, if the source code has the line
                                     const N: u32 = 16
-                                and you pass -c N=8, it's as if you has written
+                                and you pass -c N=8, it's as if you had written
                                     const N: u32 = 8
                                 in the first place. This is useful for exploring
                                 different design alternatives without changing
@@ -31,6 +31,16 @@ Output Arguments:
                                    IDs to variables to avoid name collisions;
                                    this transformation removes those where
                                    possible.
+
+  --out:schedule (FILE|-)          report the schedule for the design, i.e.,
+                                   the clock cycle in which each input must
+                                   arrive and the clock cycle in which the
+                                   output will be valid. The report will be
+                                   written to the given file, or to stdout if
+                                   "-" is given. If the --out:schedule argument
+                                   is not given and the accelerator has the
+                                   no_handshake annotation, then the schedule
+                                   will be printed to stdout.
 
   --out:test                       run the tests and print the results
   --out:test:expected FILE         where to write the expected outputs
