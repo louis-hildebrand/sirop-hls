@@ -4,6 +4,11 @@
 │   ├── sbuild_1.vhd
 │   ├── times3.vhd
 │   └── typedefs.vhd
+├── Makefile
+├── scripts
+│   └── test_vhdl.sh
+├── test
+│   └── test_times3.vhd
 ├── times3.qpf
 ├── times3.qsf
 └── times3.sdc

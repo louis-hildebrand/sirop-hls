@@ -7,3 +7,8 @@ accelerator[no_handshake, clock=my_clk, reset=my_rst, out_name=result, head(s)=u
         v.VecZip(coeffs)
             .VecMap((x) => x.0 * x.1)
     )
+
+assert {
+    s = StmCount(n, 0:u16).StmMap(t => VecCount(m, t))
+}
+yields StmCount(n, 0:u16).StmMap(t => VecCount(m, 3*t, 3:u16))
