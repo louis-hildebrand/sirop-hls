@@ -37,8 +37,9 @@ Output Arguments:
                                    arrive and the clock cycle in which the
                                    output will be valid. The report will be
                                    written to the given file, or to stdout if
-                                   "-" is given. If the --out:schedule argument
-                                   is not given and the accelerator has the
+                                   "-" is given. The file will be in .csv
+                                   format. If the --out:schedule argument is
+                                   given and the accelerator has the
                                    no_handshake annotation, then the schedule
                                    will be printed to stdout.
 
