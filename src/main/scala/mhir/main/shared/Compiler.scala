@@ -113,16 +113,24 @@ object Compiler {
       logger.debug("skipping name simplification")
       optimizedProgram
     }
-    reportLatency(finalProgram)
     time("post-optimization semantic analysis", Level.DEBUG) {
       SemanticAnalyzer.check(finalProgram)
     }
     val genTime = generateCode(options.vhdl, finalProgram, options.targets)
-    options.targets.toSeq
+    val shouldAddScheduleTarget =
+      !prog.handshake &&
+        !options.targets.exists(_.isInstanceOf[ScheduleTarget])
+    val targets = if (shouldAddScheduleTarget) {
+      options.targets + ScheduleTarget(PPStdout, overwrite = true)
+    } else {
+      options.targets
+    }
+    targets.toSeq
       .sortBy({
         case NullTarget                        => 0
         case _: PrettyPrintAfterLoweringTarget => 10
         case _: PrettyPrintTarget              => 20
+        case _: ScheduleTarget                 => 25
         case _: EvalTarget                     => 30
         case _: TraceTarget                    => 40
         case _: CompileTimeTarget              => 50
@@ -227,6 +235,8 @@ object Compiler {
           )
         case PrettyPrintAfterLoweringTarget(dest, overwrite) =>
           emitPrettyPrinted(lowered.body, dest = dest, overwrite = overwrite)
+        case ScheduleTarget(dest, overwrite) =>
+          reportLatency(finalProgram, dest, overwrite)
         case CompileTimeTarget(f, overwrite) =>
           emitCompileTimeReport(
             f,
@@ -572,43 +582,6 @@ object Compiler {
     }
   }
 
-  private def reportLatency(prog: Program): Unit = {
-    val outLatency = {
-      val (_, body) = TypeChecker.unwrapTopLevelFunction(prog.body)
-      val analysis = new LatencyAnalysis(handshake = prog.handshake)
-      val latencyByParam = prog.accel.inputDelays
-        .map({ case (x, d) => x -> Latency(d) })
-      analysis
-        .actualLatency(
-          body,
-          latencyByParam,
-          errorWhenNotMatching = !prog.handshake
-        )
-        .latency
-    }
-    val linesToReport = prog.accel.inputDelays.toSeq
-      .map({ case (x, d) => s"${x.name} @ $d" })
-      .sorted
-      .:+({
-        // TODO: Be consistent here; check VHDL generator
-        val name = prog.outName.getOrElse("output")
-        val latencyStr = outLatency match {
-          case LatencyConcrete(n) => n.toString
-          case LatencyUnknown     => "unknown"
-          case LatencyAuto        => "?"
-        }
-        s"$name @ $latencyStr"
-      })
-    if (prog.handshake) {
-      logger.debug(s"schedule: ${linesToReport.mkString(" ; ")}")
-    } else {
-      logger.info("schedule:")
-      for (line <- linesToReport) {
-        logger.info("  " + line)
-      }
-    }
-  }
-
   private def generateCode(
       options: VhdlGeneratorOptions,
       prog: Program,
@@ -624,6 +597,7 @@ object Compiler {
         case NullTarget                        => ()
         case _: PrettyPrintTarget              => ()
         case _: PrettyPrintAfterLoweringTarget => ()
+        case _: ScheduleTarget                 => ()
         case _: CompileTimeTarget              => ()
       })
     }
@@ -645,6 +619,65 @@ object Compiler {
             os.write.over(f, pp)
           } else {
             os.write(f, pp)
+          }
+      }
+    }
+  }
+
+  private def checkLatency(prog: Program): Latency = {
+    val (_, body) = TypeChecker.unwrapTopLevelFunction(prog.body)
+    val analysis = new LatencyAnalysis(handshake = prog.handshake)
+    val latencyByParam = prog.accel.inputDelays
+      .map({ case (x, d) => x -> Latency(d) })
+    analysis
+      .actualLatency(
+        body,
+        latencyByParam,
+        errorWhenNotMatching = !prog.handshake
+      )
+      .latency
+  }
+
+  private def reportLatency(
+      prog: Program,
+      dest: PrettyPrintDestination,
+      overwrite: Boolean
+  ): Unit = {
+    time("reporting schedule", Level.DEBUG) {
+      val outLatency = this.checkLatency(prog)
+      val reportLines =
+        // Input latencies
+        prog.accel.inputDelays.toSeq
+          .map({ case (x, d) => (x.name, "in", d.toString) })
+          .sorted
+          // Output latency
+          .:+({
+            // TODO: Be consistent here; check VHDL generator
+            val name = prog.outName.getOrElse("output")
+            val latencyStr = outLatency match {
+              case LatencyConcrete(n) => n.toString
+              case LatencyUnknown     => "unknown"
+              case LatencyAuto        => "auto"
+            }
+            (name, "out", latencyStr)
+          })
+      dest match {
+        case PPStdout =>
+          logger.info("schedule:")
+          for ((name, _, latency) <- reportLines) {
+            logger.info(s"  $name @ $latency")
+          }
+        case PPFile(f) =>
+          val report = "port,direction,latency_clock_cycles\n" +
+            reportLines
+              .map({ case (port, direction, latency) =>
+                s"$port,$direction,$latency"
+              })
+              .mkString("", "\n", "\n")
+          if (overwrite) {
+            os.write.over(f, report)
+          } else {
+            os.write(f, report)
           }
       }
     }

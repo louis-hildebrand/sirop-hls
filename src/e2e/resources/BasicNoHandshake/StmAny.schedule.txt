@@ -1,0 +1,4 @@
+port,direction,latency_clock_cycles
+go,in,0
+s,in,0
+output,out,3

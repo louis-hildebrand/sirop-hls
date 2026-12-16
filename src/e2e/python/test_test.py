@@ -32,6 +32,11 @@ def uses_file(p: Path) -> bool:
         and p.with_suffix("").with_suffix("").with_suffix(".sirop").is_file()
     ):
         return True
+    if (
+        p.name.endswith(".schedule.txt")
+        and p.with_suffix("").with_suffix(".sirop").is_file()
+    ):
+        return True
     return False
 
 
@@ -56,6 +61,10 @@ def run(src: Path, cli_args: list[str], save: bool) -> bool:
         "--overwrite",
     ]
     args += cli_args
+    expected_schedule_file = src.with_suffix(".schedule.txt")
+    actual_schedule_file = c.ACTUAL_OUTPUTS / f"{name}.schedule.txt"
+    if expected_schedule_file.is_file():
+        args += ["--out:schedule", actual_schedule_file.as_posix()]
     actual_compiler_output_file = c.ACTUAL_OUTPUTS / f"{name}.test.txt"
     actual_expected_output_file = c.ACTUAL_OUTPUTS / f"{name}.test.expected.txt"
     actual_actual_output_file = c.ACTUAL_OUTPUTS / f"{name}.test.actual.txt"
@@ -86,6 +95,9 @@ def run(src: Path, cli_args: list[str], save: bool) -> bool:
             expected_compiler_output_file,
             save=save,
         )
+        # Check schedule
+        if expected_schedule_file.is_file():
+            assert_equals("schedule", actual_schedule_file, expected_schedule_file, save=save)
         # Check dump of expected test outputs
         expected_expected_output_file = src.with_suffix(".test.expected.txt")
         if expected_expected_output_file.is_file():

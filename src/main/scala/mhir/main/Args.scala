@@ -49,6 +49,7 @@ object Args {
     var vhdlAppendQsf = Seq[String]()
     var vhdlAbsorbOutReg: Option[Boolean] = None
     var vhdlEmitDspIpBlocks: Option[Boolean] = None
+    var scheduleDest: Option[String] = None
     var prettyPrintDest: Option[String] = None
     var prettyPrintLoweredDest: Option[String] = None
     var timeReportFile: Option[String] = None
@@ -192,6 +193,14 @@ object Args {
           vhdlAbsorbOutReg = Some(true)
         case "--out:vhdl:no-dsp-ip-blocks" =>
           vhdlEmitDspIpBlocks = Some(false)
+        case "--out:schedule" =>
+          mutArgs.drop(1).headOption match {
+            case Some(path) =>
+              scheduleDest = Some(path)
+            case None =>
+              throw new BadArgsException(s"missing value for ${mutArgs.head}")
+          }
+          numToDrop = 2
         case "--out:pp" =>
           mutArgs.drop(1).headOption match {
             case Some(path) =>
@@ -423,6 +432,16 @@ object Args {
           }
           None
       }
+      val scheduleTarget = scheduleDest.map({
+        case "-" =>
+          ScheduleTarget(PPStdout, overwrite = overwrite)
+        case path =>
+          checkDoesNotExist(path, "--out:schedule", overwrite = overwrite)
+          ScheduleTarget(
+            PPFile(Path(path, base = os.pwd)),
+            overwrite = overwrite
+          )
+      })
       val ppTarget = prettyPrintDest.map({
         case "-" =>
           PrettyPrintTarget(PPStdout, overwrite = overwrite)
@@ -453,6 +472,7 @@ object Args {
         ++ traceTarget.toSet
         ++ testTarget.toSet
         ++ vhdlTarget.toSet
+        ++ scheduleTarget
         ++ ppTarget.toSet
         ++ ppLoweredTarget.toSet
         ++ timeReportTarget.toSet)

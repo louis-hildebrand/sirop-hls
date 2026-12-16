@@ -12,7 +12,7 @@ sealed trait InputDelay {
     this match {
       case InputDelayConcrete(IntCst(n)) => n.toString // omit type annotation
       case InputDelayConcrete(n)         => n.toString
-      case InputDelayAuto                => "?"
+      case InputDelayAuto                => "auto"
     }
   }
 }
