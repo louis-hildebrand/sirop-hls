@@ -1,4 +1,4 @@
-Welcome to the Sirop REPL (v2.5.0)!
+Welcome to the Sirop REPL (v${COMPILER_VERSION})!
 Type 'exit' or press Ctrl+D to exit.
 > __handshake = false
 > ([]s:Stm[u8,0]).StmReduce(+)
