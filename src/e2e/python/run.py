@@ -391,6 +391,16 @@ def _parse_args() -> Namespace:
     if not args.test_sources:
         parser.error("no test cases found")
     args.test_sources = [p.resolve() for p in args.test_sources]
+    # Replace directories by files within them
+    expanded_files = []
+    for f in args.test_sources:
+        if f.is_dir():
+            expanded_files += f.rglob("*.sirop")
+            expanded_files += [m for m in c.MISSING_FILES if m.is_relative_to(f)]
+        else:
+            expanded_files.append(f)
+    args.test_sources = sorted(expanded_files)
+    # Validate remaining paths
     for p in args.test_sources:
         if not p.is_file() and not p in c.MISSING_FILES:
             parser.error(f"file {p} does not exist or is not a file")
