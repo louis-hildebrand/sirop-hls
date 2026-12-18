@@ -82,7 +82,7 @@ object MuxMover {
         }
       case _: StmBuild     => e
       case _: LetStm       => e
-      case StmData(s)      => moveUp1(s, StmData(_)())
+      case _: StmData      => e
       case _: VecBuild     => e
       case VecAccess(v, i) => moveUp2(Seq(v, i), VecAccess(_, _)())
       case VecLiteral(elems @ _*) =>

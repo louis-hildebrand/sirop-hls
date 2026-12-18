@@ -1004,9 +1004,9 @@ object Parser {
       case Some(_: SdataToken) =>
         val rest1 = tokens.tail
         val (_, rest2) = expect(LeftParToken, rest1)
-        val (e, rest3) = parseExpr(rest2, constants)
+        val (IdentToken(x), rest3) = expect(IdentToken, rest2)
         val (_, rest4) = expect(RightParToken, rest3)
-        (StmData(e)(), rest4)
+        (StmData(Param(x, -1)(Missing))(), rest4)
       case Some(_: VbuildToken) =>
         val rest1 = tokens.tail
         val (_, rest2) = expect(LeftParToken, rest1)
