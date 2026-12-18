@@ -46,7 +46,7 @@
     <script>DOCUMENTATION_OPTIONS.pagename = 'reference/streams/builtins';</script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Binary Conversion" href="../binary.html" />
+    <link rel="next" title="Building an Arbitrary Stream" href="sbuild.html" />
     <link rel="prev" title="Stream Flattening" href="flattening.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -162,6 +162,7 @@
 <li class="toctree-l2"><a class="reference internal" href="delay-annotations.html">Input Stream Delay Annotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="flattening.html">Stream Flattening</a></li>
 <li class="toctree-l2 current active"><a class="current reference internal" href="#">Built-In Stream Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="sbuild.html">Building an Arbitrary Stream</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="../binary.html">Binary Conversion</a></li>
@@ -406,7 +407,7 @@
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmCst</span>(<span class="m">3</span>, (<span class="m">42</span>:<span class="kt">u8</span>, <span class="l">true</span>))
-<span class="go">[(42:u8, true)]s ++ [(42:u8, true), (42:u8, true), (42:u8, true)]s</span>
+<span class="go">[(42:u8, true), (42:u8, true), (42:u8, true)]s</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -419,11 +420,11 @@
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmCount</span>(<span class="m">5</span>:<span class="kt">u3</span>)
-<span class="go">[undefined:u3]s ++ [0:u3, 1:u3, 2:u3, 3:u3, 4:u3]s</span>
+<span class="go">[0:u3, 1:u3, 2:u3, 3:u3, 4:u3]s</span>
 <span class="go">&gt; </span><span class="nb">StmCount</span>(<span class="m">4</span>, <span class="m">42</span>:<span class="kt">u32</span>)
-<span class="go">[undefined:u32]s ++ [42:u32, 43:u32, 44:u32, 45:u32]s</span>
+<span class="go">[42:u32, 43:u32, 44:u32, 45:u32]s</span>
 <span class="go">&gt; </span><span class="nb">StmCount</span>(<span class="m">3</span>, <span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">2</span>:<span class="kt">i8</span>)
-<span class="go">[undefined:i8]s ++ [-9:i8, -11:i8, -13:i8]s</span>
+<span class="go">[-9:i8, -11:i8, -13:i8]s</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -438,8 +439,6 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="nb">StmCount2D</span>(<span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u16</span>)
 <span class="go">[</span>
-<span class="go">  undefined:(u8, u16)</span>
-<span class="go">]s ++ [</span>
 <span class="go">  (0:u8, 0:u16),</span>
 <span class="go">  (0:u8, 1:u16),</span>
 <span class="go">  (0:u8, 2:u16),</span>
@@ -509,7 +508,7 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <span class="go">&gt; </span><span class="k">type</span> <span class="n">v</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>)
 <span class="go">Stm[Stm[u8, 2], 1]</span>
 <span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="n">u</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="n">v</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, undefined:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8, 8:u8, 7:u8]s</span>
+<span class="go">[42:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8, 8:u8, 7:u8]s</span>
 <span class="go">&gt; </span><span class="nb">StmConcat</span>(<span class="n">u</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="n">v</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>), <span class="cm">/*head*/</span> <span class="p">[</span><span class="m">42</span>:<span class="kt">u8</span>, <span class="m">43</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>)
 <span class="go">TypeError: expected type u8 but found Stm[u8, 2]</span>
 </pre></div>
@@ -527,9 +526,7 @@ The types of <code class="docutils literal notranslate"><span class="pre">i</spa
 <span class="go">&gt; </span><span class="n">u</span> = <span class="p">[</span><span class="m">0</span>:<span class="kt">u6</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u6</span>, <span class="m">2</span>:<span class="kt">u6</span>, <span class="m">3</span>:<span class="kt">u6</span><span class="p">]</span><span class="n">s</span>
 <span class="go">&gt; </span><span class="n">v</span> = <span class="p">[</span><span class="o">-</span><span class="m">1</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">7</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>
 <span class="go">&gt; </span><span class="nb">StmZip</span>(<span class="n">u</span>, <span class="n">v</span>)
-<span class="go">[undefined:(u6, i8), (0:u6, -1:i8)]s ++ [(1:u6, -9:i8), (2:u6, -8:i8), (3:u6, -7:i8)]s</span>
-<span class="go">&gt; </span><span class="nb">StmZip</span>(<span class="n">u</span>, <span class="n">v</span>, (<span class="m">42</span>:<span class="kt">u6</span>, <span class="m">43</span>:<span class="kt">i8</span>))
-<span class="go">[(42:u6, 43:i8), (0:u6, -1:i8)]s ++ [(1:u6, -9:i8), (2:u6, -8:i8), (3:u6, -7:i8)]s</span>
+<span class="go">[(0:u6, -1:i8)]s ++ [(1:u6, -9:i8), (2:u6, -8:i8), (3:u6, -7:i8)]s</span>
 </pre></div>
 </div>
 <div class="admonition seealso">
@@ -588,7 +585,6 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 <span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">42</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmSlide</span>(<span class="m">3</span>)
 <span class="go">[</span>
-<span class="go">  undefined:Vec[u8, 3],</span>
 <span class="go">  [undefined:u8, undefined:u8, 42:u8]v,</span>
 <span class="go">  [undefined:u8, 42:u8, 1:u8]v,</span>
 <span class="go">  [42:u8, 1:u8, 2:u8]v</span>
@@ -599,7 +595,6 @@ Each window has size <code class="docutils literal notranslate"><span class="pre
 <span class="go">]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">42</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmSlide</span>(<span class="m">3</span>, <span class="m">0</span>:<span class="kt">u8</span>)
 <span class="go">[</span>
-<span class="go">  [0:u8, 0:u8, 0:u8]v,</span>
 <span class="go">  [0:u8, 0:u8, 42:u8]v,</span>
 <span class="go">  [0:u8, 42:u8, 1:u8]v,</span>
 <span class="go">  [42:u8, 1:u8, 2:u8]v</span>
@@ -808,14 +803,14 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>)
 <span class="go">Stm[Stm[u8, 3], 1]</span>
 <span class="go">&gt; </span><span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>)
-<span class="go">[undefined:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
+<span class="go">[1:u8, 2:u8, 3:u8]s</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Taking the first element (after flattening):</span>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmJoin</span>()
 <span class="go">Stm[u8, 6]</span>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmJoin</span>().<span class="nb">StmTake</span>(<span class="m">1</span>)
 <span class="go">Stm[u8, 1]</span>
 <span class="go">&gt; </span><span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmJoin</span>().<span class="nb">StmTake</span>(<span class="m">1</span>)
-<span class="go">[undefined:u8]s ++ [1:u8]s</span>
+<span class="go">[1:u8]s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// What about 3 dimensions?</span>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>, <span class="p">[[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">7</span>:<span class="kt">u8</span>, <span class="m">8</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
@@ -890,7 +885,7 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span>, <span class="m">7</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>)
 <span class="go">Stm[Stm[u8, 2], 3]</span>
 <span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span>, <span class="m">7</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmSplit</span>(<span class="m">2</span>)
-<span class="go">[undefined:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8, 5:u8, 6:u8]s</span>
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8, 5:u8, 6:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition seealso">
@@ -910,17 +905,13 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">2</span>)
-<span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">[0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">1</span>)
-<span class="go">[undefined:u8, 0:u8, 1:u8]s ++ [2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[0:u8, 1:u8]s ++ [2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">0</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">4</span>)
-<span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ []s</span>
-<span class="go">&gt;</span>
-<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
-<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">[0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ []s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
@@ -929,10 +920,10 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
 <span class="go">Stm[Stm[u8, 2], 3]</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (we drop 1 "row," i.e., 2 integers)</span>
-<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">1</span>)
 <span class="go">Stm[Stm[u8, 2], 2]</span>
-<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8, 5:u8, 6:u8]s</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDrop</span>(<span class="m">1</span>)
+<span class="go">[1:u8, 2:u8]s ++ [3:u8, 4:u8, 5:u8, 6:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -945,6 +936,29 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">EvalError: length in StmDrop evaluated to undefined:u4</span>
 <span class="go">&gt; </span><span class="m">4</span>:<span class="kt">u4</span> <span class="o">-</span> <span class="m">5</span>:<span class="kt">u4</span> <span class="c c-Singleline">// Output length is 4:u4 - 5:u4, which is undefined</span>
 <span class="go">undefined:u4</span>
+</pre></div>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>If <code class="docutils literal notranslate"><span class="pre">k</span></code> is negative, then some elements from the physical prefix of <code class="docutils literal notranslate"><span class="pre">s</span></code> will be moved to the logical part.
+However, the compiler makes no effort to preserve the length of the physical prefix.
+If you definitely need this behaviour, then consider disabling optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).</p>
+</div>
+<div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
+<span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// If there are elements available in the physical prefix, those will be</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// brought into the logical part</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="o">-</span><span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 99:u8]s ++ [98:u8, 1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="o">-</span><span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8]s ++ [99:u8, 98:u8, 1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="o">-</span><span class="m">3</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">[42:u8, 99:u8, 98:u8, 1:u8, 2:u8, 3:u8]s</span>
+<span class="go">&gt;</span>
+<span class="go">&gt; </span><span class="c c-Singleline">// If there are not enough elements in the physical prefix, it is an error</span>
+<span class="go">&gt; </span>(<span class="p">[</span><span class="m">99</span>:<span class="kt">u8</span>, <span class="m">98</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDrop</span>(<span class="o">-</span><span class="m">4</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">EvalError: the absolute latency in StmDrop is -1. The absolute latency must be non-negative.</span>
 </pre></div>
 </div>
 <div class="admonition seealso">
@@ -966,17 +980,13 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">2</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">1</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">0</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">4</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ []s</span>
-<span class="go">&gt;</span>
-<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
-<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmDropRight</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">[0:u8]s ++ []s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
@@ -985,10 +995,10 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
 <span class="go">Stm[Stm[u8, 2], 3]</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (we drop 1 "row," i.e., 2 integers)</span>
-<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">1</span>)
 <span class="go">Stm[Stm[u8, 2], 2]</span>
-<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmDropRight</span>(<span class="m">1</span>)
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -1022,17 +1032,13 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">2</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">3</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">4</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">0</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ []s</span>
-<span class="go">&gt;</span>
-<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
-<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, 0:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">[0:u8]s ++ []s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
@@ -1041,10 +1047,10 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
 <span class="go">Stm[Stm[u8, 2], 3]</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (we take 1 "row," i.e., 2 integers)</span>
-<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>)
 <span class="go">Stm[Stm[u8, 2], 1]</span>
-<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8]s ++ [1:u8, 2:u8]s</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">1</span>)
+<span class="go">[1:u8, 2:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -1055,14 +1061,14 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTake</span>(<span class="m">5</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8, undefined:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8, undefined:u8]s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Taking 4 elements from a stream of length 2 (!!!)</span>
 <span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">2</span>).<span class="nb">StmTake</span>(<span class="m">4</span>)
-<span class="go">[undefined:u8, undefined:u8]s ++ [1:u8, 2:u8, undefined:u8, undefined:u8]s</span>
+<span class="go">[1:u8, 2:u8, undefined:u8, undefined:u8]s</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Just taking 4 directly would have been fine</span>
 <span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span>, <span class="m">5</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">4</span>)
-<span class="go">[undefined:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition seealso">
@@ -1084,17 +1090,13 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">2</span>)
-<span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">[0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">3</span>)
-<span class="go">[undefined:u8, 0:u8, 1:u8]s ++ [2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[0:u8, 1:u8]s ++ [2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">4</span>)
-<span class="go">[undefined:u8, 0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
+<span class="go">[0:u8]s ++ [1:u8, 2:u8, 3:u8, 4:u8]s</span>
 <span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">0</span>)
-<span class="go">[undefined:u8, 0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ []s</span>
-<span class="go">&gt;</span>
-<span class="go">&gt; </span><span class="c c-Singleline">// What about specifying a head?</span>
-<span class="go">&gt; </span>(<span class="p">[</span><span class="m">0</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span> <span class="p">++</span> <span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>).<span class="nb">StmTakeRight</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, 0:u8, 1:u8, 2:u8]s ++ [3:u8, 4:u8]s</span>
+<span class="go">[0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ []s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// What about nested streams?</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (recall that the compiler flattens streams)</span>
@@ -1103,19 +1105,18 @@ The sum is performed with the same type as the inputs.</p>
 <span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>
 <span class="go">Stm[Stm[u8, 2], 3]</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (we take 1 "row," i.e., 2 integers)</span>
-<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTakeRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
+<span class="go">&gt; </span><span class="k">type</span> <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTakeRight</span>(<span class="m">1</span>)
 <span class="go">Stm[Stm[u8, 2], 1]</span>
-<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTakeRight</span>(<span class="m">1</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8, 1:u8, 2:u8, 3:u8, 4:u8]s ++ [5:u8, 6:u8]s</span>
+<span class="go">&gt; </span>     <span class="p">[[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">5</span>:<span class="kt">u8</span>, <span class="m">6</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTakeRight</span>(<span class="m">1</span>)
+<span class="go">[1:u8, 2:u8, 3:u8, 4:u8]s ++ [5:u8, 6:u8]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>If <code class="docutils literal notranslate"><span class="pre">k</span></code> is greater than the total length of the stream including the physical prefix, it is an error.</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">k</span></code> is greater than the length of the logical part but less than or equal to the total length, you may be able to get away with it.
+<p>If <code class="docutils literal notranslate"><span class="pre">k</span></code> is greater than the length of the logical part but less than or equal to the total length, some elements from the physical prefix of <code class="docutils literal notranslate"><span class="pre">s</span></code> will be moved to the logical part.
 However, the compiler makes no effort to preserve the length of the physical prefix.
-Ideally, avoid taking more than the length of the logical stream.
-If you absolutely, positively, definitely need to, then disable optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).</p>
+If you absolutely need this behaviour, then consider disabling optimizations that may shrink the physical prefix (e.g., fusion, shift register shrinking).</p>
 </div>
 <div class="highlight-sirop notranslate"><div class="highlight"><pre><span></span><span class="go">&gt; </span>__<span class="n">handshake</span> = <span class="l">false</span>
 <span class="go">&gt; </span>__<span class="n">show</span>_<span class="n">prefix</span> = <span class="l">true</span>
@@ -1183,25 +1184,10 @@ In this case, consider setting <code class="docutils literal notranslate"><span 
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Cascaded (i.e., using the DSPs in systolic mode)</span>
 <span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44</span>
-<span class="go">]s ++ [</span>
-<span class="go">  12:i44,</span>
-<span class="go">  30:i44</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (notice how the latency increases by 1 when increasing the delay argument)</span>
 <span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">1</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
 <span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
@@ -1213,29 +1199,18 @@ In this case, consider setting <code class="docutils literal notranslate"><span 
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Non-cascaded (i.e., straightforward multiplications followed by adder tree)</span>
 <span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
-<span class="go">[undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">[undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (notice how the latency increases by 1 when increasing the delay argument)</span>
 <span class="go">&gt; </span><span class="nb">StmMapDot</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">1</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
-<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">[undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// By default, the output type is either i44 (see above) or u44 (if both</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
 <span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">i40</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">true</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40</span>
-<span class="go">]s ++ [</span>
-<span class="go">  12:i40,</span>
-<span class="go">  30:i40</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i40, undefined:i40, undefined:i40]s ++ [12:i40, 30:i40]s</span>
 <span class="go">&gt; </span><span class="nb">StmMapDot</span>:<span class="p">[</span><span class="kt">i39</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>, <span class="cm">/*cascade*/</span> <span class="l">false</span>)
-<span class="go">[undefined:i39, undefined:i39]s ++ [12:i39, 30:i39]s</span>
+<span class="go">[undefined:i39]s ++ [12:i39, 30:i39]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -1291,25 +1266,17 @@ It may also affect the design’s resource usage, depending on the context.</p>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Non-cascaded (i.e., straightforward multiplications followed by adder tree)</span>
 <span class="go">&gt; </span><span class="n">StmMapDotTree</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
-<span class="go">[undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">[undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt; </span><span class="n">StmMapDotTree</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">1</span>)
-<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
+<span class="go">[undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt; </span><span class="n">StmMapDotTree</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">2</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44</span>
-<span class="go">]s ++ [</span>
-<span class="go">  12:i44,</span>
-<span class="go">  30:i44</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// By default, the output type is either i44 (see above) or u44 (if both</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
 <span class="go">&gt; </span><span class="n">StmMapDotTree</span>:<span class="p">[</span><span class="kt">i39</span><span class="p">]</span>(<span class="n">u</span>, <span class="n">v</span>, <span class="cm">/*delay*/</span> <span class="m">0</span>)
-<span class="go">[undefined:i39, undefined:i39]s ++ [12:i39, 30:i39]s</span>
+<span class="go">[undefined:i39]s ++ [12:i39, 30:i39]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -1368,24 +1335,9 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// Cascaded (i.e., using the DSPs in systolic mode)</span>
 <span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44</span>
-<span class="go">]s ++ [</span>
-<span class="go">  12:i44,</span>
-<span class="go">  30:i44</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [12:i44, 30:i44]s</span>
 <span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">1</span>)
 <span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
@@ -1400,10 +1352,6 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44</span>
 <span class="go">]s ++ [</span>
 <span class="go">  12:i44,</span>
@@ -1414,18 +1362,7 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
 <span class="go">&gt; </span><span class="nb">StmMapDotCascaded</span>:<span class="p">[</span><span class="kt">i40</span><span class="p">]</span>(<span class="n">u</span>.<span class="nb">StmCascade</span>(), <span class="n">v</span>.<span class="nb">StmCascade</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40</span>
-<span class="go">]s ++ [</span>
-<span class="go">  12:i40,</span>
-<span class="go">  30:i40</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i40, undefined:i40, undefined:i40]s ++ [12:i40, 30:i40]s</span>
 </pre></div>
 </div>
 <p><a class="reference internal" href="#StmMapDot" title="StmMapDot"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDot</span></code></a> (with <code class="docutils literal notranslate"><span class="pre">cascade</span> <span class="pre">=</span> <span class="pre">true</span></code>) is equivalent to <a class="reference internal" href="#StmCascade" title="StmCascade"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmCascade</span></code></a> followed by <a class="reference internal" href="#StmMapDotCascaded" title="StmMapDotCascaded"><code class="xref sirop sirop-func docutils literal notranslate"><span class="pre">StmMapDotCascaded</span></code></a>.
@@ -1559,26 +1496,9 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">&gt; </span><span class="c c-Singleline">// dot([3, 4, 5, 6, 7], [-9, 3, 3, 7, -2]) = 28</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44</span>
-<span class="go">]s ++ [</span>
-<span class="go">  16:i44,</span>
-<span class="go">  28:i44</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i44, undefined:i44, undefined:i44]s ++ [16:i44, 28:i44]s</span>
 <span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">1</span>)
 <span class="go">[</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
@@ -1593,11 +1513,6 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
-<span class="go">  undefined:i44,</span>
 <span class="go">  undefined:i44</span>
 <span class="go">]s ++ [</span>
 <span class="go">  16:i44,</span>
@@ -1608,19 +1523,7 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">&gt; </span><span class="c c-Singleline">// input streams contain unsigned integers).</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// But you can also specify the output type.</span>
 <span class="go">&gt; </span><span class="n">StmMapDotCascaded</span>2:<span class="p">[</span><span class="kt">i40</span><span class="p">]</span>(<span class="n">u</span>.<span class="nb">StmCascade2</span>(), <span class="n">v</span>.<span class="nb">StmCascade2</span>(), <span class="cm">/*delay*/</span> <span class="m">0</span>)
-<span class="go">[</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40,</span>
-<span class="go">  undefined:i40</span>
-<span class="go">]s ++ [</span>
-<span class="go">  16:i40,</span>
-<span class="go">  28:i40</span>
-<span class="go">]s</span>
+<span class="go">[undefined:i40, undefined:i40, undefined:i40]s ++ [16:i40, 28:i40]s</span>
 </pre></div>
 </div>
 <div class="admonition warning">
@@ -1660,9 +1563,6 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
 <span class="go">/// The actual REPL output will not be aligned so nicely.</span>
 <span class="go">/// test_repl: remove_whitespace</span>
 <span class="go">[</span>
-<span class="go">  undefined:Vec[u8, 3],</span>
-<span class="go">  undefined:Vec[u8, 3]</span>
-<span class="go">]s ++ [</span>
 <span class="go">  [        1:u8, undefined:u8, undefined:u8]v,</span>
 <span class="go">  [        4:u8,         2:u8, undefined:u8]v,</span>
 <span class="go">  [        7:u8,         5:u8,         3:u8]v,</span>
@@ -1756,11 +1656,11 @@ In this case, consider using <a class="reference internal" href="#StmMapDotTree"
       </div>
     </a>
     <a class="right-next"
-       href="../binary.html"
+       href="sbuild.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Binary Conversion</p>
+        <p class="prev-next-title">Building an Arbitrary Stream</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

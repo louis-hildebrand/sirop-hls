@@ -162,6 +162,7 @@
 <li class="toctree-l2"><a class="reference internal" href="streams/delay-annotations.html">Input Stream Delay Annotations</a></li>
 <li class="toctree-l2"><a class="reference internal" href="streams/flattening.html">Stream Flattening</a></li>
 <li class="toctree-l2"><a class="reference internal" href="streams/builtins.html">Built-In Stream Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="streams/sbuild.html">Building an Arbitrary Stream</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1"><a class="reference internal" href="binary.html">Binary Conversion</a></li>
@@ -439,11 +440,11 @@ The input stream is expected to have type <code class="docutils literal notransl
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// T = u8, so ~T = u8</span>
 <span class="go">&gt; </span><span class="p">[</span><span class="m">1</span>:<span class="kt">u8</span>, <span class="m">2</span>:<span class="kt">u8</span>, <span class="m">3</span>:<span class="kt">u8</span>, <span class="m">4</span>:<span class="kt">u8</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">3</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">u8</span>)
-<span class="go">[42:u8]s ++ [1:u8, 2:u8, 3:u8]s</span>
+<span class="go">[1:u8, 2:u8, 3:u8]s</span>
 <span class="go">&gt;</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// T = Stm[i8, 2], so ~T = i8</span>
 <span class="go">&gt; </span><span class="p">[[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">8</span>:<span class="kt">i8</span>, <span class="m">9</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">0</span>:<span class="kt">i8</span>, <span class="m">1</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="m">42</span>:<span class="kt">i8</span>)
-<span class="go">[42:i8]s ++ [-9:i8, -8:i8, 8:i8, 9:i8]s</span>
+<span class="go">[-9:i8, -8:i8, 8:i8, 9:i8]s</span>
 <span class="go">&gt; </span><span class="c c-Singleline">// (~T is i8, NOT Stm[i8, 2])</span>
 <span class="go">&gt; </span><span class="p">[[</span><span class="o">-</span><span class="m">9</span>:<span class="kt">i8</span>, <span class="o">-</span><span class="m">8</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">8</span>:<span class="kt">i8</span>, <span class="m">9</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>, <span class="p">[</span><span class="m">0</span>:<span class="kt">i8</span>, <span class="m">1</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span><span class="p">]</span><span class="n">s</span>.<span class="nb">StmTake</span>(<span class="m">2</span>, <span class="cm">/*head*/</span> <span class="p">[</span><span class="m">42</span>:<span class="kt">i8</span>, <span class="m">43</span>:<span class="kt">i8</span><span class="p">]</span><span class="n">s</span>)
 <span class="go">TypeError: expected type i8 but found Stm[i8, 2]</span>
