@@ -1,6 +1,7 @@
 accelerator[no_handshake, head(s)=undefined]
 top = (s: Stm[u8, 4]) =>
-    s.StmMap(x => x + 5).StmZip(s)
+    let plus_five = s.StmMap(x => x + 5) in
+    plus_five.StmZip(s)
 
 assert {
     s = [1:u8, 2:u8, 3:u8, 4:u8]s

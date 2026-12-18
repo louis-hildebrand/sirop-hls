@@ -115,6 +115,9 @@ object Compiler {
     }
     time("post-optimization semantic analysis", Level.DEBUG) {
       SemanticAnalyzer.check(finalProgram)
+      if (!prog.handshake) {
+        checkLatency(finalProgram)
+      }
     }
     val genTime = generateCode(options.vhdl, finalProgram, options.targets)
     val shouldAddScheduleTarget =
