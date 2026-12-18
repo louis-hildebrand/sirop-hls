@@ -1,9 +1,7 @@
-package mhir.gen
+package mhir.gen.vhdl.test
 
 import mhir.ir._
 import mhir.sugar.AllZero
-
-import scala.annotation.tailrec
 
 /** Helper methods for converting to binary.
   */

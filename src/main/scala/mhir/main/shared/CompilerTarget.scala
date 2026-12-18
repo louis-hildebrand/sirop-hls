@@ -84,3 +84,11 @@ case class VhdlTarget(outDir: Path, overwrite: Boolean, runSim: Boolean)
   */
 case class CompileTimeTarget(outFile: Path, overwrite: Boolean)
     extends CompilerTarget
+
+/** Report the schedule for the inputs and outputs of the program.
+  *
+  * @param dest
+  *   where to send the report.
+  */
+case class ScheduleTarget(dest: PrettyPrintDestination, overwrite: Boolean)
+    extends CompilerTarget

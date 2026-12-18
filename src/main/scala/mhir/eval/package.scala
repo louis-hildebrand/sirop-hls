@@ -13,10 +13,14 @@ package object eval {
       handshake: Boolean = true,
       inputs: Map[Param, Expr] = Map(),
       stmData: Map[Param, Option[Expr]] = Map(),
-      maxInvalidSteps: Option[Int] = None
+      maxInvalidSteps: Option[Int] = None,
+      requireRegisterAnnotation: Boolean = false
   ): Expr = {
-    val evaluator =
-      Evaluator(handshake = handshake, maxInvalidSteps = maxInvalidSteps)
+    val evaluator = Evaluator(
+      handshake = handshake,
+      maxInvalidSteps = maxInvalidSteps,
+      requireRegisterAnnotation = requireRegisterAnnotation
+    )
     evaluator.eval(e, inputs = inputs, stmData = stmData)
   }
 }

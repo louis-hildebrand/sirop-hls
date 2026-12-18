@@ -8,7 +8,9 @@ import org.scalatest.funsuite.AnyFunSuite
 
 class StmSourceFusionPassTests extends AnyFunSuite {
 
-  private val pass = StmSourceFusionPass(StmBuildSimplifier())
+  private val pass = {
+    StmSourceFusionPass(StmBuildSimplifier(), handshake = false)
+  }
 
   test("ZipWithThree") {
     val n = 8
@@ -23,7 +25,7 @@ class StmSourceFusionPassTests extends AnyFunSuite {
         SimpleZip(SimpleZip(input1, x), SimpleZip(input2, x))
       )().tchk().lower
     }
-    val fused = pass.fuse(original)
+    val fused = pass.fuse(original, fuseHashIntoBang = true)
 
     // Correctness
     val inputs = Map(

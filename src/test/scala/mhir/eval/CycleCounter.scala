@@ -44,7 +44,12 @@ object CycleCounter {
       countCycles(newPipe, t + 1, maxCycles)
     }
 
-    val pipe = StmPipeline(s, Map(), handshake = handshake)
+    val pipe = StmPipeline(
+      s,
+      Map(),
+      handshake = handshake,
+      requireRegisterAnnotation = false
+    )
     try {
       countCycles(pipe, t = 0, maxCycles)
         // Subtract one for the last step, which shows the empty pipeline

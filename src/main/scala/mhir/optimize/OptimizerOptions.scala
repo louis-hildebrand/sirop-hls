@@ -1,4 +1,5 @@
 package mhir.optimize
+import mhir.delay.RegisterAnnotationInsertionStrategy
 
 /** Options to enable and disable optimizations.
   *
@@ -36,6 +37,7 @@ case class OptimizerOptions(
     inlineLetStm: Boolean,
     fuse: Boolean,
     fission: Boolean,
+    registerInsertionStrategy: RegisterAnnotationInsertionStrategy,
     matchLatency: Boolean,
     matchLatencyInTests: Boolean,
     removeUnusedData: Boolean,
@@ -63,6 +65,7 @@ object OptimizerOptions {
       inlineLetStm = true,
       fuse = true,
       fission = true,
+      registerInsertionStrategy = RegisterAnnotationInsertionStrategy.Auto,
       matchLatency = true,
       matchLatencyInTests = true,
       removeUnusedData = true,
@@ -86,6 +89,7 @@ object OptimizerOptions {
       inlineLetStm = false,
       fuse = false,
       fission = false,
+      registerInsertionStrategy = RegisterAnnotationInsertionStrategy.Auto,
       matchLatency = false,
       matchLatencyInTests = false,
       removeUnusedData = false,

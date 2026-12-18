@@ -1,0 +1,6 @@
+> __handshake = true
+>
+> s = [-5:i8, -6:i8, -7:i8, -8:i8]s
+>
+> sbuild(4)(sdata(p), true) {} { (p: Stm[i8, -1]) = { stm: s, ready: undefined:bool } }
+EvalError: 'ready' for producer 'p' evaluated to undefined:bool

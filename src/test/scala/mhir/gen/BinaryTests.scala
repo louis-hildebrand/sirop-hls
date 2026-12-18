@@ -1,5 +1,6 @@
 package mhir.gen
 
+import mhir.gen.vhdl.test.Binary
 import mhir.ir._
 import org.scalatest.funsuite.AnyFunSuite
 

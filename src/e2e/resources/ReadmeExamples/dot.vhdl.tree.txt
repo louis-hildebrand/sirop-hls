@@ -1,0 +1,14 @@
+.
+├── design
+│   ├── conversions.vhd
+│   ├── dot.vhd
+│   ├── sbuild_1.vhd
+│   └── typedefs.vhd
+├── dot.qpf
+├── dot.qsf
+├── dot.sdc
+├── Makefile
+├── scripts
+│   └── test_vhdl.sh
+└── test
+    └── test_dot.vhd

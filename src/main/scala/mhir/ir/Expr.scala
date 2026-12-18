@@ -1030,13 +1030,16 @@ case class StmBuild(
 
   @elidable(ASSERTION)
   private def assertNoFreeVarsInSink(): Unit = {
-    annotations
-      .collect({ case SinkAnnotation(sink) => sink })
-      .foreach({ sink =>
-        val freeVars = sink.freeVars.diff(this.namesDefinedHere)
-        val str = freeVars.toSeq.map(_.name).sorted.mkString(", ")
-        assert(freeVars.isEmpty, s"sink annotation has free variables: $str")
-      })
+    val sinks = annotations.collect({ case SinkAnnotation(sink) => sink })
+    assert(
+      sinks.size <= 1,
+      s"there should be at most one sink annotation, but found ${sinks.size}"
+    )
+    sinks.foreach({ sink =>
+      val freeVars = sink.freeVars.diff(this.namesDefinedHere)
+      val str = freeVars.toSeq.map(_.name).sorted.mkString(", ")
+      assert(freeVars.isEmpty, s"sink annotation has free variables: $str")
+    })
   }
 
   def initOrStm(x: Param): Expr = {
@@ -1165,11 +1168,11 @@ case class StmBuild(
   * @param s
   *   the stream whose data to access.
   */
-case class StmData(s: Expr)(typ: Type = Missing) extends Expr(s)(typ) {
+case class StmData(s: Param)(typ: Type = Missing) extends Expr(s)(typ) {
   override def rebuild(typ: Type, newChildren: Seq[Expr]): Expr = {
     newChildren match {
-      case Seq(s) => StmData(s)(typ)
-      case _      => throw new BadRebuildError(this, newChildren)
+      case Seq(s: Param) => StmData(s)(typ)
+      case _             => throw new BadRebuildError(this, newChildren)
     }
   }
 }

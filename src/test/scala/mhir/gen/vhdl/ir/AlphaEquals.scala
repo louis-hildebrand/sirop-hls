@@ -14,8 +14,7 @@ object AlphaEquals {
     if (keys(a.intermediates).map(_.typ) != keys(b.intermediates).map(_.typ)) {
       return false
     }
-    // TODO! Use keys() instead of .keys here
-    if (a.producers.keys.map(_.typ) != b.producers.keys.map(_.typ)) {
+    if (keys(a.producers).map(_.typ) != keys(b.producers).map(_.typ)) {
       return false
     }
     val newNames = a.intermediates.map({ case (x, _) => x.freshCopy })

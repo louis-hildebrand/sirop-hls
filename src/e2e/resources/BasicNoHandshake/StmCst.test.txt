@@ -1,4 +1,2 @@
-[INFO ] schedule:
-[INFO ]   output @ 1
 [INFO ] test 0: PASSED
 [INFO ] 1/1 test passed!

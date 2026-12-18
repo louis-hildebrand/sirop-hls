@@ -1,0 +1,23 @@
+> __handshake = true
+>
+> s1 = [-5:i8, -6:i8, -7:i8, -8:i8]s
+> s2 = [42:i8, 43:i8, 44:i8, 45:i8]s
+>
+> // NOTICE:
+> //  (1) sdata(...) evaluates to undefined whenever ready == false
+> //  (2) The producer streams do not advance to the next element
+> //      when ready = false
+> sbuild(8)((i, sdata(p1), sdata(p2)), true) { (i: u8) = { init: 0, next: i + 1 } } { (p1: Stm[i8, -1]) = { stm: s1, ready: i % 2 == 0 }, (p2: Stm[i8, -1]) = { stm: s2, ready: i % 2 != 0 } }
+/// Extra whitespace has been manually added for legibility.
+/// The actual REPL output will not be aligned so nicely.
+/// test_repl: remove_whitespace
+[
+  (0:u8,        -5:i8, undefined:i8),
+  (1:u8, undefined:i8,        42:i8),
+  (2:u8,        -6:i8, undefined:i8),
+  (3:u8, undefined:i8,        43:i8),
+  (4:u8,        -7:i8, undefined:i8),
+  (5:u8, undefined:i8,        44:i8),
+  (6:u8,        -8:i8, undefined:i8),
+  (7:u8, undefined:i8,        45:i8)
+]s

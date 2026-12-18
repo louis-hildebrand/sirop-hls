@@ -3,6 +3,7 @@ package mhir.delay
 import com.typesafe.scalalogging.Logger
 import mhir.ir._
 import mhir.optimize.{PartialEvalPass => PE}
+import mhir.sem.SemanticError
 
 /** Analysis for finding the latency of each node in the pipeline.
   *
@@ -29,11 +30,44 @@ class LatencyAnalysis(handshake: Boolean) {
     */
   def actualLatency(
       e: Expr,
-      inputLatencies: Map[Param, Latency]
+      inputLatencies: Map[Param, Latency],
+      errorWhenNotMatching: Boolean = false
   ): LatencyNode = {
-    val aggregator = (xs: Iterable[Int]) =>
-      if (xs.toSet.size > 1) None else xs.headOption
-    latencyForward(e, inputLatencies, aggregator)
+    val aggregate = (epochByProducer: Map[Param, Int], s: StmBuild) => {
+      val epochs = epochByProducer.values.toSet
+      if (epochs.size > 1) {
+        if (errorWhenNotMatching) {
+          // EXAMPLE: StmZip
+          //   Expect: p1 @ 0, p2 @ 0
+          //   Actual: p1.stm @ 10, p2.stm @ 12
+          //   Epochs: p1 -> 10 - 0, p2 -> 12 - 0
+          //   Report that the delay of p1 needs to be increased by 2 cycles
+          val maxEpoch = epochs.max
+          val deltaByProducer = epochByProducer
+            .mapValues(maxEpoch - _)
+            .filter({ case (_, d) => d > 0 })
+          val name = s.nameAnnotation.getOrElse("sbuild")
+          for ((p, d) <- deltaByProducer) {
+            val cycleOrCycles = if (d == 1) "cycle" else "cycles"
+            logger.warn(
+              s"producer $p needs to be delayed by $d $cycleOrCycles (in $name)"
+            )
+          }
+        }
+        None
+      } else {
+        epochs.headOption
+      }
+    }
+    val result = latencyForward(e, inputLatencies, aggregate)
+    result.latency match {
+      case _: LatencyConcrete => ()
+      case _ =>
+        if (errorWhenNotMatching) {
+          throw SemanticError("there is a latency mismatch")
+        }
+    }
+    result
   }
 
   /** Find the latency of each node assuming latency matching will be
@@ -47,7 +81,10 @@ class LatencyAnalysis(handshake: Boolean) {
       e: Expr,
       inputLatencies: Map[Param, Latency]
   ): LatencyNode = {
-    latencyForward(e, inputLatencies, xs => Some(xs.max))
+    val aggregate = (epochByProducer: Map[Param, Int], _: StmBuild) => {
+      Some(epochByProducer.values.max)
+    }
+    latencyForward(e, inputLatencies, aggregate)
   }
 
   def solveForAutoDelays(
@@ -102,7 +139,7 @@ class LatencyAnalysis(handshake: Boolean) {
   private def latencyForward(
       e: Expr,
       latencyByVar: Map[Param, Latency],
-      sbuildAggregator: Iterable[Int] => Option[Int]
+      aggregateEpochs: (Map[Param, Int], StmBuild) => Option[Int]
   ): LatencyNode = {
     e match {
       case x: Param =>
@@ -115,7 +152,7 @@ class LatencyAnalysis(handshake: Boolean) {
       case StmLiteral(physical, _) =>
         LatencySource(LatencyConcrete(physical.length))
       case LetStm(_, x, in, out) =>
-        val inLatency = latencyForward(in, latencyByVar, sbuildAggregator)
+        val inLatency = latencyForward(in, latencyByVar, aggregateEpochs)
         val selfLatency = LatencyAnalysis.letStmLatency(this.handshake)
         val inPlusSelfLatency = inLatency.latency match {
           case LatencyConcrete(n) => LatencyConcrete(n + selfLatency)
@@ -125,13 +162,13 @@ class LatencyAnalysis(handshake: Boolean) {
         val outLatency = latencyForward(
           out,
           latencyByVar + (x -> inPlusSelfLatency),
-          sbuildAggregator
+          aggregateEpochs
         )
         LatencyLetStm(outLatency.latency, inLatency, outLatency)
       case s: StmBuild =>
         // Recurse
         val latencyChildren = s.producers.map({ case (x, (p, _, _)) =>
-          x -> latencyForward(p, latencyByVar, sbuildAggregator)
+          x -> latencyForward(p, latencyByVar, aggregateEpochs)
         })
         // Collect the delay annotations
         val delayAnnotations =
@@ -175,7 +212,7 @@ class LatencyAnalysis(handshake: Boolean) {
         // ... then we aggregate those answers using the given function (take
         // the maximum, insist they all be the same, etc.)
         val localEpoch = if (localEpochByProducer.values.forall(_.nonEmpty)) {
-          sbuildAggregator(localEpochByProducer.values.map(_.get))
+          aggregateEpochs(localEpochByProducer.mapValues(_.get), s)
         } else {
           // At least one of the producers are missing a latency or a delay
           // annotation, so I have no idea what the epoch of this sbuild is

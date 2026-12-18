@@ -1,1 +1,2 @@
-SemanticError: there is a latency mismatch and automatic latency matching is disabled
+[WARN ] producer p2_3 needs to be delayed by 1 cycle (in StmZip)
+SemanticError: there is a latency mismatch

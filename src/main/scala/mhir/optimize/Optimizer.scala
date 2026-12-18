@@ -1,7 +1,12 @@
 package mhir.optimize
 
 import com.typesafe.scalalogging.Logger
-import mhir.delay.{Latency, LatencyAnalysis, LatencyMatcher}
+import mhir.delay.{
+  Latency,
+  LatencyAnalysis,
+  LatencyMatcher,
+  RegisterAnnotationInserter
+}
 import mhir.ir._
 import mhir.logging.time
 import mhir.optimize.cost.SimpleDelayCostModel
@@ -23,8 +28,10 @@ class Optimizer(
     letStmBufShrinker: LetStmBufferShrinker,
     binOpBalancer: BinOpTreeBalancingPass,
     unusedDataRemover: UnusedDataRemover,
+    registerAnnotationInserter: RegisterAnnotationInserter,
     headByParam: Map[Param, Expr],
-    latencyByParam: Map[Param, Latency]
+    latencyByParam: Map[Param, Latency],
+    handshake: Boolean
 ) {
 
   private implicit val logger: Logger = Logger(getClass.getName)
@@ -46,63 +53,77 @@ class Optimizer(
 
     val s1 = simplifier.simplify(s0)
 
+    // NOTE: Since this runs before register annotation insertion, I don't think the fission pass
+    // needs to worry much about register annotations (i.e., sbuild! vs sbuild#).
+    // If I reorder the passes, that may change.
     val s2 = fissionPass.fission(s1)
 
+    // Run this before fusion so that the fusion pass can make informed decisions about whether
+    // to use sbuild! or sbuild#
+    val s3 = registerAnnotationInserter.apply(s2)
+
     logger.debug(s"stream fusion: ${fusionPass.strategy}")
-    val s3 = time("stream fusion", level = Level.DEBUG) {
+    val s4 = time("stream fusion", level = Level.DEBUG) {
       @tailrec
-      def fix(s: Expr, i: Int): Expr = {
+      def fix(s: Expr, i: Int, fuseHashIntoBang: Boolean): Expr = {
         logger.debug(s"stream fusion + letstm simplification: iteration $i")
-        val fused = fusionPass.fuse(s)
+        val fused = fusionPass.fuse(s, fuseHashIntoBang = fuseHashIntoBang)
         // Simplify in case there are some instances of LetStm which now have
         // at most one consumer
         val simpl = letStmSimplifier.simplifyAll(fused)
-        if (simpl == s) {
+        val fixpoint = simpl == s
+        if (fixpoint && fuseHashIntoBang) {
           logger.debug(
             s"reached fixpoint for greedy fusion after ${i + 1} iterations"
           )
           simpl
+        } else if (fixpoint && !fuseHashIntoBang) {
+          fix(simpl, i = i + 1, fuseHashIntoBang = true)
         } else {
           // Getting rid of the LetStm may have revealed new fusion
           // opportunities
-          fix(simpl, i = i + 1)
+          fix(simpl, i = i + 1, fuseHashIntoBang = fuseHashIntoBang)
         }
       }
-      fix(s2, i = 0)
+      // When the handshake protocol is enabled, there shouldn't be any
+      // instances of sbuild!.
+      // Therefore, skip straight to the second round of fixpoint iteration,
+      // in which fuseHashIntoBang = true
+      fix(s3, i = 0, fuseHashIntoBang = this.handshake)
     }
 
-    val s4 = {
-      val s3_1 = shiftRegisterShrinker.applyRecursively(s3)
-      val s3_2 = simplifier.simplify(s3_1)
-      s3_2
+    val s5 = {
+      val s4_1 = shiftRegisterShrinker.applyRecursively(s4)
+      val s4_2 = simplifier.simplify(s4_1)
+      s4_2
     }
 
-    val (s5, delayUpdates) = {
-      val (s4_1, delayUpdates) = latencyMatcher.matchLatencies(
-        s4,
+    val (s6, delayUpdates) = {
+      val (s5_1, delayUpdates) = latencyMatcher.matchLatencies(
+        s5,
         headByParam = headByParam,
         latencyByParam = latencyByParam
       )
       // In no_handshake mode, some new shift registers may have appeared and
       // it may be possible to merge these with existing ones
-      val s4_2 = simplifier.simplify(s4_1)
-      (s4_2, delayUpdates)
+      val s5_2 = simplifier.simplify(s5_1)
+      (s5_2, delayUpdates)
     }
 
-    val s6 = unusedDataRemover.removeUnusedData(s5)
+    val s7 = unusedDataRemover.removeUnusedData(s6)
 
-    val s7 = letStmBufShrinker.shrinkBuffers(s6)
+    val s8 = letStmBufShrinker.shrinkBuffers(s7)
 
     // I think the program is more readable like this.
     // I don't think a compiler flag is needed, since it shouldn't change the
     // generated hardware in any meaningful way.
-    val s8 = time("moving LetStm up", Level.DEBUG) {
-      LetStmMover.moveUp(s7)
+    val s9 = time("moving LetStm up", Level.DEBUG) {
+      LetStmMover.moveUp(s8)
     }
 
-    val s9 = binOpBalancer.balance(s8)
+    val s10 = binOpBalancer.balance(s9)
 
-    val delayCost = delay.rawCost(s9)
+    val delayCost = delay.rawCost(s10)
     val delayCostPercent =
       100 * (delayCost / delay.MaxCost.toDouble)
     logger.debug(
@@ -115,7 +136,7 @@ class Optimizer(
       )
     }
 
-    (s9, delayUpdates)
+    (s10, delayUpdates)
   }
 }
 
@@ -182,6 +203,10 @@ object Optimizer {
         options.maxLetStmBufSize.map(mbs => new ManualLetStmBufferShrinker(mbs))
       new CombinedLetStmBufferShrinker(Seq(staticPass, manualPass).flatten)
     }
+    val registerAnnotationInserter = RegisterAnnotationInserter(
+      handshake = handshake,
+      strategy = options.registerInsertionStrategy
+    )
     new Optimizer(
       loggingSimplifier,
       letStmSimplifier,
@@ -193,8 +218,10 @@ object Optimizer {
       letStmBufShrinker,
       binOpBalancerWithLogging,
       unusedDataRemover,
+      registerAnnotationInserter,
       headByParam = headByParam,
-      latencyByParam = latencyByParam
+      latencyByParam = latencyByParam,
+      handshake = handshake
     )
   }
 }

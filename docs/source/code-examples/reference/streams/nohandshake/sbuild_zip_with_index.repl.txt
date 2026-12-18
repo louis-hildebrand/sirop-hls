@@ -1,0 +1,10 @@
+> __handshake = false
+> __show_prefix = true
+> __print_width = 100
+>
+> s = [42:u8, 43:u8, 44:u8]s
+>
+> sbuild!(3 @    0)((i, sdata(p)), true) { (i: u8 @   1) = { init: 0, next: i + 1 } } { (p: Stm[u8,-1] @   0) = { stm: s, ready: true } }
+[(0:u8, 42:u8), (1:u8, 43:u8), (2:u8, 44:u8)]s
+> sbuild!(3 @ -100)((i, sdata(p)), true) { (i: u8 @ -99) = { init: 0, next: i + 1 } } { (p: Stm[u8,-1] @ -100) = { stm: s, ready: true } }
+[(0:u8, 42:u8), (1:u8, 43:u8), (2:u8, 44:u8)]s

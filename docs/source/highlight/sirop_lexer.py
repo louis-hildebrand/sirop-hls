@@ -92,6 +92,9 @@ class SiropLexer(RegexLexer):
             (r"\bprefix\b", token.Keyword),
             (r"\bexit\b", token.Keyword),
             (r"\btype\b", token.Keyword),
+            (r"\bsbuild\b", token.Keyword),
+            (r"\bsdata\b", token.Keyword),
+            (r"\bvbuild\b", token.Keyword),
             # Type keywords
             (r"\bbool\b", token.Keyword.Type),
             (r"\bu[0-9]+\b", token.Keyword.Type),

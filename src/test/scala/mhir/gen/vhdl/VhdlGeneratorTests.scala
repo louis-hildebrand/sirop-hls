@@ -43,7 +43,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("Arithmetic") {
@@ -69,7 +69,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("Bits") {
@@ -112,7 +112,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("InterpretAs") {
@@ -142,7 +142,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("BitwiseShifts") {
@@ -194,7 +194,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("WrappingSum") {
@@ -217,7 +217,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("WrappingDiff") {
@@ -240,7 +240,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("WrappingProd") {
@@ -263,7 +263,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("IntFixProd") {
@@ -286,7 +286,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("StmCount(10, -2, 3)") {
@@ -294,12 +294,12 @@ class VhdlGeneratorTests extends AnyFunSuite {
       StmCount(10, C(-2)(I8), C(3)(I8))().tchk().lower.asInstanceOf[StmBuild]
     val inputs = Seq(Seq(), Seq())
     val options = VhdlGeneratorOptions(outName = Some("result"))
-    assert(VhdlTestRunner.testExpr(s, inputs, options) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s, inputs, options) == TestPassed)
   }
 
   test("StmCst(20, True)") {
     val s = StmCst(20, True)().tchk().lower.asInstanceOf[StmBuild]
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("StmBuildWithBoolVars") {
@@ -319,7 +319,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map()
       )().tchk().lower.asInstanceOf[StmBuild]
     }
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("StmBuildWithTupleVars") {
@@ -348,7 +348,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map()
       )().tchk().lower.asInstanceOf[StmBuild]
     }
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("StmBuildWithVecVars") {
@@ -371,7 +371,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       )().tchk().lower
       PartialEvalPass.partialEval(s).asInstanceOf[StmBuild]
     }
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("StmBuildWithNestedVecBuild") {
@@ -401,7 +401,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map()
       )().tchk()
     }
-    assert(VhdlTestRunner.testExpr(e) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(e) == TestPassed)
   }
 
   test("StmBuild:EmptyVec") {
@@ -414,7 +414,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       Map(),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("WonkyRepeat") {
@@ -496,7 +496,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )().tchk().lower
     }
-    assert(VhdlTestRunner.testExpr(consumer) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(consumer) == TestPassed)
   }
 
   test("StmCst(10, ((True, 42), (99, False)) |> StmIdentity") {
@@ -519,7 +519,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )().tchk().lower.asInstanceOf[StmBuild]
     }
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("StmCount |> StmMap(+42)") {
@@ -544,7 +544,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       reset = "reset",
       outName = Some("the_count")
     )
-    assert(VhdlTestRunner.testExpr(s, options = options) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s, options = options) == TestPassed)
   }
 
   test("StmCount |> StmFold(0, +)") {
@@ -557,11 +557,11 @@ class VhdlGeneratorTests extends AnyFunSuite {
       )
       s.tchk().lower.asInstanceOf[StmBuild]
     }
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
 
     val optimized =
       stmBuildSimplifier.simplify(s)().tchk().lower.asInstanceOf[StmBuild]
-    assert(VhdlTestRunner.testExpr(optimized) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(optimized) == TestPassed)
   }
 
   test("s => StmCount(12)") {
@@ -572,10 +572,10 @@ class VhdlGeneratorTests extends AnyFunSuite {
     val inputs = Seq(
       Seq(DirectTestInput(Seq(Some(C(42)(U8)))))
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
-  test("s => s |> StmMap") {
+  test("s => s |> StmMap(x => (x + 1) * x + 42)") {
     val n = 8
     val s = Param("s")(TyStm(U16, n))
     val map = SimpleMap(s, x => (x + 1) * x + 42).tchk().lower
@@ -588,7 +588,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         DirectTestInput((0 until n).map(x => C(x * x)(U16)).map(Some(_)))
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("s => s |> ZipWithIndex") {
@@ -624,7 +624,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("a => b => c => StmZip(StmZip(a, b), c)") {
@@ -645,7 +645,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("NoHandshake1") {
@@ -677,7 +677,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testWithoutHandshake(f, io) == TestPassed)
+    assert(VhdlUnitTestRunner.testWithoutHandshake(f, io) == TestPassed)
   }
 
   test("NoHandshake2") {
@@ -737,7 +737,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testWithoutHandshake(f, io) == TestPassed)
+    assert(VhdlUnitTestRunner.testWithoutHandshake(f, io) == TestPassed)
   }
 
   test("NoHandshake3") {
@@ -789,7 +789,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
                 .map(VecLiteral(_: _*)())
             },
             (0 until latency).map(_ => AllOne(TyVec(U16, w))) ++
-              (0 until (w + n)).map(_ => AllZero(TyVec(U16, w)))
+              (0 until n).map(_ => AllZero(TyVec(U16, w)))
           )
         ),
         KeywordTestIO(
@@ -815,12 +815,12 @@ class VhdlGeneratorTests extends AnyFunSuite {
                 .map(VecLiteral(_: _*)())
             },
             (0 until latency).map(_ => AllOne(TyVec(U16, w))) ++
-              (0 until (w + n)).map(_ => AllZero(TyVec(U16, w)))
+              (0 until n).map(_ => AllZero(TyVec(U16, w)))
           )
         )
       )
     )
-    assert(VhdlTestRunner.testWithoutHandshake(f, io) == TestPassed)
+    assert(VhdlUnitTestRunner.testWithoutHandshake(f, io) == TestPassed)
   }
 
   // Producer is a no-op
@@ -844,7 +844,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   // Consumer is a no-op (using the bound variable)
@@ -870,7 +870,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   // Consumer is a no-op (using an input variable)
@@ -894,7 +894,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("s => s") {
@@ -903,7 +903,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
     val inputs = Seq(
       Seq(DirectTestInput(Seq((0 until n).map(t => Some(C(t)(U8))): _*)))
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("SelfConcat") {
@@ -912,7 +912,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       val x = Param("x")(TyStm(U8, n))
       LetStm(n, x, StmCount(C(n)(U8))(), StmConcat(x, x))().tchk().lower
     }
-    assert(VhdlTestRunner.testExpr(e) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(e) == TestPassed)
   }
 
   // Input stream is used by the consumer
@@ -933,7 +933,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   // Input stream is unused
@@ -958,7 +958,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("LetStm:More complex example") {
@@ -984,7 +984,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       Seq(DirectTestInput((0 until n).map(C(_)(U8)).map(Some(_)))),
       Seq(DirectTestInput((0 until n).map(t => C(t * t)(U8)).map(Some(_))))
     )
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("LetStm:BufSizeMoreThanOne") {
@@ -1077,7 +1077,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       }
       LetStm(m, x, count, zip)().tchk().lower
     }
-    assert(VhdlTestRunner.testExpr(stm) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(stm) == TestPassed)
   }
 
   test("FunctionShadowing") {
@@ -1100,7 +1100,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       )().tchk()
     }
     val inputs = Seq(Seq(), Seq())
-    assert(VhdlTestRunner.testExpr(s, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s, inputs) == TestPassed)
   }
 
   test("SimpleLet") {
@@ -1118,7 +1118,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("ComplexLet") {
@@ -1179,7 +1179,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )().tchk().lower
     }
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("VecMapShiftLeft") {
@@ -1227,7 +1227,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(s, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s, inputs) == TestPassed)
   }
 
   test("VecAccess(VecBuild(...), i)") {
@@ -1241,7 +1241,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map(),
         Map()
       )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("f( (42, True, -1) )") {
@@ -1256,7 +1256,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map(),
         Map()
       )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("Tuple(10, 20, 30).__1") {
@@ -1270,7 +1270,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map(),
         Map()
       )().tchk().lower
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("CurriedFunCall") {
@@ -1292,7 +1292,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       ),
       Map()
     )().tchk().lower.uncurry
-    assert(VhdlTestRunner.testExpr(s) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(s) == TestPassed)
   }
 
   test("DotProduct") {
@@ -1313,7 +1313,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         )
       )
     )
-    assert(VhdlTestRunner.testExpr(f0, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f0, inputs) == TestPassed)
   }
 
   test("2DMapFold") {
@@ -1343,7 +1343,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
         .lower
         .asInstanceOf[StmBuild]
     val f = Function(s.lowerParam, optimized)().tchk()
-    assert(VhdlTestRunner.testExpr(f, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(f, inputs) == TestPassed)
   }
 
   test("StmShiftRightGarbage") {
@@ -1369,7 +1369,7 @@ class VhdlGeneratorTests extends AnyFunSuite {
       Seq(DirectTestInput((0 until n).map(C(_)(U8)).map(Some(_)))),
       Seq(DirectTestInput((0 until n).map(t => C(t * t)(U8)).map(Some(_))))
     )
-    assert(VhdlTestRunner.testExpr(stm, inputs) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(stm, inputs) == TestPassed)
   }
 
   test("Undefined") {
@@ -1395,6 +1395,6 @@ class VhdlGeneratorTests extends AnyFunSuite {
         Map()
       )().tchk().lower
     }
-    assert(VhdlTestRunner.testExpr(e) == TestPassed)
+    assert(VhdlUnitTestRunner.testExpr(e) == TestPassed)
   }
 }

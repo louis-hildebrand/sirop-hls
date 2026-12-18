@@ -1,0 +1,8 @@
+> __handshake = true
+>
+> sbuild(5)(a, true) { (a: u8) = { init: 0, next: a + 1 } } {}
+[0:u8, 1:u8, 2:u8, 3:u8, 4:u8]s
+>
+> // There can be multiple accumulators
+> sbuild(5)((a, even), true) { (a: u8) = { init: 0, next: a + 1 }, (even: bool) = { init: true, next: !even } } {}
+[(0:u8, true), (1:u8, false), (2:u8, true), (3:u8, false), (4:u8, true)]s
